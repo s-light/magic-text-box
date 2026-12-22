@@ -25,10 +25,17 @@ figures and wiring are unverified unless stated otherwise.
   to be built with <https://github.com/armbian/build> (not tried).
 - 2026-12-22: working on the M2 Berry. A minimal Trixie image (kernel 6.18.70)
   built natively on an Ubuntu 26.04 laptop; boots on the board to the
-  first-login setup (serial console). Ethernet not yet checked. Rootless Docker
+  first-login setup (serial console). Ethernet, SSH and the USB keyboard work;
+  no failed services. Rootless Docker
   cannot build it (no loop devices). Command:
   `./compile.sh build BOARD=bananapim2berry BRANCH=current RELEASE=trixie BUILD_MINIMAL=yes BUILD_DESKTOP=no KERNEL_CONFIGURE=no PREFER_DOCKER=no`
 - Hostname of the board: `magic-text-box`.
+- Wi-Fi works after installing `wpasupplicant` and adding a netplan file (set it
+  to `optional: true`, mode 600). The game does not need a network.
+- **No hardware PWM in this image** (M2 Berry): no PWM node in the device tree,
+  and no matching overlay or driver found. For the servo, try software PWM on a
+  GPIO first; fallback is a PCA9685 servo board on I2C (overlays for i2c2 and
+  i2c3 exist). Neither is tested.
 - M2 Berry serial console: 3-pin header CON2 (1 GND, 2 RXD, 3 TXD), 3.3 V,
   115200 8N1. Works with a Raspberry Pi Debug Probe.
 - The M2 Berry itself works: the old vendor image (Ubuntu 16.04, kernel 3.10)
