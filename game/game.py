@@ -17,6 +17,7 @@ class Game:
     def __init__(self, say, led):
         self.say = say
         self.led = led
+        self.known_names = set()  # only in memory, forgotten at power off
         self._clear()
 
     def _clear(self):
@@ -30,7 +31,8 @@ class Game:
 
     def start(self):
         self._clear()
-        self.say(t("welcome"))
+        question = t("who" if self.known_names else "welcome1")
+        self.say(t("welcome0") + "\n" + question)
         self.asked_name = True
 
     def reset(self):
@@ -74,7 +76,9 @@ class Game:
     def _greet(self, line):
         # no control characters: they could steer the printer or terminal
         name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
-        self.say(t("welcome2").replace("{name}", name))
+        key = "welcome_back" if name.casefold() in self.known_names else "welcome2"
+        self.known_names.add(name.casefold())
+        self.say(t(key).replace("{name}", name))
 
     def _light(self, args):
         if len(args) != 1 or args[0] not in [str(n) for n in LAMPS]:

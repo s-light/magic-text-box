@@ -9,11 +9,27 @@
 #   ##white on black##
 # {name} is replaced by the player's name.
 
-welcome = """
-huch.
-jemand hat mich geweckt.
-also mich diese Kiste hier...
+welcome0 = """
+huch - jemand hat mich geweckt.
+"""
+
+welcome1 = """
+ich hab sehr lange geschlafen...
+lange ist es her das jemand mit
+mir in Kontakt getreten ist.
 wer bist du denn?
+"""
+
+# instead of welcome1, once somebody has told their name
+who = """
+wer ist da?
+"""
+
+# instead of welcome2, for a name the station has heard before
+welcome_back = """
+ah, {name}! schön, dass du wieder da bist.
+
+Probier:  HILFE
 """
 
 welcome2 = """

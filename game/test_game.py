@@ -17,11 +17,26 @@ class GameTest(unittest.TestCase):
         for line in lines:
             self.game.handle(line)
 
+    def first_welcome(self):
+        return t("welcome0") + "\n" + t("welcome1")
+
+    def test_known_name_gets_the_short_greeting(self):
+        self.game.start()
+        self.play("Kim", "tschüss", "", "kim")
+        self.assertEqual(self.said[-1], t("welcome_back").replace("{name}", "kim"))
+        self.play("tschüss", "", "Alex")
+        self.assertEqual(self.said[-1], t("welcome2").replace("{name}", "Alex"))
+
+    def test_full_welcome_until_a_name_is_known(self):
+        self.game.start()
+        self.play("tschüss", "")
+        self.assertEqual(self.said[-1], self.first_welcome())
+
     def test_asks_for_the_name_once(self):
         self.game.start()
         self.play("", "Kim", "Kim")
         greeting = t("welcome2").replace("{name}", "Kim")
-        self.assertEqual(self.said, [t("welcome"), greeting, t("unknown")])
+        self.assertEqual(self.said, [self.first_welcome(), greeting, t("unknown")])
 
     def test_command_instead_of_name(self):
         self.game.start()
@@ -61,7 +76,7 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.said[-1], t("bye"))
         self.assertFalse(any(self.lamps.values()))
         self.play("")  # wakes the station
-        self.assertEqual(self.said[-1], t("welcome"))
+        self.assertEqual(self.said[-1], t("welcome0") + "\n" + t("who"))
         self.assertTrue(self.game.asked_name)
         self.assertFalse(self.game.seen_note)
         self.assertEqual(self.game.greeted, 0)
