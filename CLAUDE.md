@@ -17,8 +17,8 @@ and its logbook. The box is the station, the printer is the logbook. Friendly
 fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
-Status (2026-12-22): concept phase. No code yet, printer chosen but not yet
-received.
+Status (2026-12-22): laptop version of the first puzzle exists, not yet
+play-tested. Printer chosen but not yet received.
 
 ## Privacy
 
@@ -45,9 +45,10 @@ from there into tracked files.
   No levels released by a teacher.
 - German and English, switched by a physical switch and/or a command
   (`sprache` / `language`). Write the story in one language first.
-- Controller: an older single-board computer (probably a Banana Pi,
-  model to be identified), Linux and Python. The laptop stands in for it for now. A microcontroller is added only if a special sensor or similar needs it;
-  none is needed now.
+- Controller: Banana Pi BPI-M2 Berry, Linux and Python, reachable with
+  `ssh magic-text-box`. The game is developed on the laptop for now. A
+  microcontroller is added only if a special sensor or similar needs it; none is
+  needed now.
 - The system runs read-only so that power cuts do no harm. Game progress goes
   on a separate USB stick or similar.
 - Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
@@ -56,12 +57,14 @@ from there into tracked files.
 
 ## Code structure
 
+- Play on the laptop: `python3 main.py`. Tests: `python3 -m unittest`.
 - Keep the game logic (`game.py`) free of hardware code. It reaches the outside
   world only through small functions such as `say(text)`, `led(n, on)` and
   `open_box()`. Only `main.py` and the hardware functions differ between laptop
   and board.
 - Use plain Python with as few dependencies as possible.
-- Keep all texts in one place; the game logic contains no sentences.
+- Keep all texts in one place (`texts.py`); the game logic contains no
+  sentences.
 - Keep the text output swappable (printer now, maybe a glow writer later).
 
 ## Constraints
@@ -81,4 +84,4 @@ printer guide before relying on them.
 
 ## Next step
 
-Laptop version with the first puzzle, built so someone can play-test it.
+Let someone play-test the first puzzle on the laptop.

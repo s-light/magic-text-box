@@ -7,7 +7,7 @@ figures and wiring are unverified unless stated otherwise.
 
 | Part | Choice | State |
 | --- | --- | --- |
-| Computer | Older single-board computer, probably a Banana Pi | model to be identified |
+| Computer | Banana Pi BPI-M2 Berry | chosen, Armbian boots, SSH works |
 | Printer | CognitiveTPG A799 | chosen, not yet received |
 | Input | USB keyboard | ordinary keyboard for now |
 | Storage for progress | USB stick or similar | |
@@ -19,11 +19,10 @@ figures and wiring are unverified unless stated otherwise.
 
 - Boards on hand (none tested yet): Radxa ROCK 3A, ROCK Pi 4C Plus (V1.2),
   Banana Pi BPI-M5, Banana Pi BPI-M2 Berry (V1.0).
-- Suggested, not yet decided: BPI-M5 (ready-made Armbian images). The M2 Berry
-  is powerful enough too. Armbian has a community-supported build config for it
+- Decided: the M2 Berry, reachable with `ssh magic-text-box`. Armbian has a community-supported build config for it
   (`bananapim2berry.csc`), but no ready-made image turned up, so it would have
   to be built with <https://github.com/armbian/build> (not tried).
-- 2026-12-22: working on the M2 Berry. A minimal Trixie image (kernel 6.18.70)
+- 2026-12-22: a minimal Trixie image (kernel 6.18.70)
   built natively on an Ubuntu 26.04 laptop; boots on the board to the
   first-login setup (serial console). Ethernet, SSH and the USB keyboard work;
   no failed services. Rootless Docker
@@ -40,10 +39,9 @@ figures and wiring are unverified unless stated otherwise.
   115200 8N1. Works with a Raspberry Pi Debug Probe.
 - The M2 Berry itself works: the old vendor image (Ubuntu 16.04, kernel 3.10)
   boots to the login prompt.
-- BPI-M5 power: a plain 5 V supply, not a USB PD one (note on Armbian's page).
 - Runs Linux and Python. The system is read-only so that power cuts do no harm;
   game progress goes on the separate stick.
-- The model decides the power connector, OS image and GPIO library.
+- Still open for this model: power connector and GPIO library.
 - Chosen over the PocketBeagle 2 because it is faster to set up (the
   PocketBeagle 2 needs extra wiring or a cape for a keyboard).
 - A microcontroller is added only if a special sensor or similar needs it. None
@@ -138,7 +136,7 @@ straight versus null-modem cable.
 
 ## To do
 
-- [ ] Pick the board and boot it once
+- [x] Pick the board and boot it once
 - [ ] SD card, power supply and USB stick
 - [ ] 74AHCT125, if APA102 are used
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted

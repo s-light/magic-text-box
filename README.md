@@ -1,6 +1,12 @@
 # magical-text-box
 a magical mystical *box* that can be mainly interacted with via typing.
 
+## Play the first puzzle
+
+    python3 main.py
+
+The texts are German. Quit with Ctrl+D. Tests: `python3 -m unittest`.
+
 ## License
 
 <!-- license info -->
