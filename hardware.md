@@ -1,6 +1,7 @@
 # Hardware
 
-Work in progress. Status 2026-12-22: nothing built or measured. Prices, current
+Work in progress. Status 2026-12-22: board, keyboard, USB stick and speaker are
+in use; no LEDs, servo or printer yet. Prices, current
 figures and wiring are unverified unless stated otherwise.
 
 ## Overview
@@ -10,14 +11,16 @@ figures and wiring are unverified unless stated otherwise.
 | Computer | Banana Pi BPI-M2 Berry | chosen, Armbian boots, SSH works |
 | Printer | CognitiveTPG A799 | chosen, not yet received |
 | Input | USB keyboard | ordinary keyboard for now |
-| Storage for progress | USB stick or similar | |
+| Storage for progress | Small USB stick (ext4) | in use |
+| Audio | USB headphone card and 8 Ohm speaker | in use |
+| RFID reader | USB keyboard type or PN532 | idea |
 | Lights | A few LEDs, maybe APA102 | idea |
 | Lid | Servo | |
 | Power | Printer's 24 V supply plus a separate 5 V supply of about 30 W | leaning this way |
 
 ## Computer
 
-- Boards on hand (none tested yet): Radxa ROCK 3A, ROCK Pi 4C Plus (V1.2),
+- Boards on hand (only the M2 Berry tested): Radxa ROCK 3A, ROCK Pi 4C Plus (V1.2),
   Banana Pi BPI-M5, Banana Pi BPI-M2 Berry (V1.0).
 - Decided: the M2 Berry, reachable with `ssh magic-text-box`. Armbian has a community-supported build config for it
   (`bananapim2berry.csc`), but no ready-made image turned up, so it would have
@@ -39,8 +42,8 @@ figures and wiring are unverified unless stated otherwise.
   115200 8N1. Works with a Raspberry Pi Debug Probe.
 - The M2 Berry itself works: the old vendor image (Ubuntu 16.04, kernel 3.10)
   boots to the login prompt.
-- Runs Linux and Python. The system is read-only so that power cuts do no harm;
-  game progress goes on the separate stick.
+- Runs Linux and Python. The system is to be read-only so that power cuts do no
+  harm (not set up yet); game progress goes on the separate stick.
 - Still open for this model: power connector and GPIO library.
 - Chosen over the PocketBeagle 2 because it is faster to set up (the
   PocketBeagle 2 needs extra wiring or a cape for a keyboard).
@@ -162,7 +165,11 @@ straight versus null-modem cable.
 ## To do
 
 - [x] Pick the board and boot it once
-- [ ] SD card, power supply and USB stick
+- [x] USB stick
+- [ ] SD card and power supply for the final build
+- [ ] RFID reader and tags
+- [ ] LEDs and lid servo
+- [ ] Make the system read-only
 - [ ] 74AHCT125, if APA102 are used
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted
 - [ ] Decide where paper rolls are changed in the housing

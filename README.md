@@ -8,6 +8,13 @@ a magical mystical *box* that can be mainly interacted with via typing.
 The texts are German, in `game/lang/de.toml`. `tschüss` ends a visit. Quit with
 Ctrl+D. Tests: `python3 -m unittest discover game`.
 
+## Run it on the board
+
+    board/deploy.sh          # copy the game over and restart it
+    board/reset-progress.sh  # forget solved puzzles and names
+
+Autostart is set up once, see [hardware.md](hardware.md).
+
 ## License
 
 <!-- license info -->

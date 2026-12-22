@@ -17,7 +17,9 @@ and its logbook. The box is the station, the printer is the logbook. Friendly
 fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
-Status (2026-12-22): first puzzle play-tested once on the laptop. Printer chosen but not yet received.
+Status (2026-12-22): the first puzzle runs on the board at boot, with saved
+progress and sound. Lamps are only shown as text (no LEDs wired), and there is no
+lid servo yet. Printer chosen but not yet received.
 
 ## Privacy
 
@@ -47,11 +49,11 @@ from there into tracked files.
 - Some puzzles are English only, on purpose: it gets players talking to each
   other and asking for help.
 - Controller: Banana Pi BPI-M2 Berry, Linux and Python, reachable with
-  `ssh magic-text-box`. The game is developed on the laptop for now. A
-  microcontroller is added only if a special sensor or similar needs it; none is
+  `ssh magic-text-box`. The game is developed on the laptop and copied over.
+  A microcontroller is added only if a special sensor or similar needs it; none is
   needed now.
-- The system runs read-only so that power cuts do no harm. Game progress goes
-  on a separate USB stick. It is shared: what one player solves stays solved for
+- The system is to run read-only so that power cuts do no harm (not set up
+  yet). Game progress goes on a separate USB stick. It is shared: what one player solves stays solved for
   everyone. Typed names are saved there too; the stick never goes into the repo.
 - Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
   RS-232. Which of the two to use is open.
@@ -93,4 +95,4 @@ printer guide before relying on them.
 
 ## Next step
 
-Get the game running on the board at boot, then write the next puzzle.
+RFID artifacts and the second puzzle: see `handover.md`, section 5.

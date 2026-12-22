@@ -153,19 +153,38 @@ See [hardware.md](hardware.md).
 
 ## 5. Open items and next steps
 
-1. **Wait for the printer**, then follow the first steps in [hardware.md](hardware.md).
-2. Order parts early to avoid holiday delays (see the to-do list there).
-3. Write the first puzzles in the field-station voice (section 2b), in one language first, using the `t(key)` texts structure. Build them on the laptop using the structure from section 3 and let someone play them.
-4. Get the printer printing from the single-board computer.
-5. Port `main.py` to the single-board computer: USB keyboard, printer on USB or serial, LEDs and servo on GPIO (drive 3.3 V loads sensibly, power the servo separately if needed).
-6. Plan the 3 to 4 puzzles and the final lid reveal. The earlier plan of 8 to 10 levels was reduced for the first round.
+Done: first puzzle (greet four Wesen in the right order), running on the board at
+boot, texts in `game/lang/de.toml`, saved progress, rustling sound.
+
+1. **RFID artifacts** (next): things hidden in the building that pupils bring to
+   the station. See below.
+2. Puzzles 2 to 4 and the final entry that opens the lid. Logbook page 2 ends
+   with "the next page is still missing".
+3. Order parts early (holidays): RFID reader and tags, LEDs, level shifter,
+   servo, maybe an amplifier.
+4. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
+   text output and add printer codes for the style marks (`game/style.py`).
+5. Wire LEDs and lid servo.
+6. Make the system read-only.
+7. English texts (`en.toml`), the `sprache` / `language` command, and the
+   English-only puzzles.
+8. Play test with someone who does not know the solution. Before the real start,
+   run `board/reset-progress.sh`.
+
+### RFID: starting points (suggested, not decided)
+
+- A USB reader that acts as a keyboard needs no wiring or driver: it types the
+  tag number and Enter. The alternative is a PN532 module on I2C.
+- Reader and tags must use the same frequency (125 kHz or 13.56 MHz).
+- The game reads lines from standard input, so a tag arrives like typed text. It
+  has to be recognised before the name question takes it as a name.
+- Tags could later also identify players, instead of typed names.
 
 ## 6. Open questions to the owner
 
 - Programming experience of the owner with Arduino-style boards (asked at the start, not answered).
 - Which puzzle direction is the heart of the project (see section 2b).
 - The name of the project.
-- Maybe RFID tags to recognise players (instead of typed names).
 - Where in the building the station stands, and how paper rolls are changed in the final housing.
 - Who tests the first puzzles before the first round.
 
