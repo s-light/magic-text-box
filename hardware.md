@@ -23,6 +23,16 @@ figures and wiring are unverified unless stated otherwise.
   is powerful enough too. Armbian has a community-supported build config for it
   (`bananapim2berry.csc`), but no ready-made image turned up, so it would have
   to be built with <https://github.com/armbian/build> (not tried).
+- 2026-12-22: working on the M2 Berry. A minimal Trixie image (kernel 6.18.70)
+  built natively on an Ubuntu 26.04 laptop; boots on the board to the
+  first-login setup (serial console). Ethernet not yet checked. Rootless Docker
+  cannot build it (no loop devices). Command:
+  `./compile.sh build BOARD=bananapim2berry BRANCH=current RELEASE=trixie BUILD_MINIMAL=yes BUILD_DESKTOP=no KERNEL_CONFIGURE=no PREFER_DOCKER=no`
+- Hostname of the board: `magic-text-box`.
+- M2 Berry serial console: 3-pin header CON2 (1 GND, 2 RXD, 3 TXD), 3.3 V,
+  115200 8N1. Works with a Raspberry Pi Debug Probe.
+- The M2 Berry itself works: the old vendor image (Ubuntu 16.04, kernel 3.10)
+  boots to the login prompt.
 - BPI-M5 power: a plain 5 V supply, not a USB PD one (note on Armbian's page).
 - Runs Linux and Python. The system is read-only so that power cuts do no harm;
   game progress goes on the separate stick.
