@@ -5,7 +5,8 @@ a magical mystical *box* that can be mainly interacted with via typing.
 
     python3 game/main.py
 
-The texts are German. Quit with Ctrl+D. Tests: `python3 -m unittest discover game`.
+The texts are German, in `game/lang/de.toml`. `tschüss` ends a visit. Quit with
+Ctrl+D. Tests: `python3 -m unittest discover game`.
 
 ## License
 

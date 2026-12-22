@@ -1,0 +1,112 @@
+# German texts. 
+# Keep lines at 56 characters or less (printer, compressed font).
+# Styles, opened and closed on the same line:
+#   **bold**   
+#   //italic//   
+#   __underline__   
+#   ~~strike through~~
+#   ^^tall^^   
+#   ##white on black##
+# {name} is replaced by the player's name.
+
+welcome = """
+huch.
+jemand hat mich geweckt.
+also mich diese Kiste hier...
+wer bist du denn?
+"""
+
+welcome2 = """
+Willkommen {name} in
+dieser etwas magischen Welt.
+
+schau mal da hat was geblitzt.
+mir scheint meine Bewohner
+sind noch da!
+
+Die Wesen hier sind scheu,
+und freundlich. Sie mögen
+Geduld und gute Fragen.
+
+Probier:  HILFE
+"""
+
+help = """
+Die Station versteht:
+HILFE
+SCHAUEN
+TSCHÜSS
+"""
+
+help_light = """
+Die Station versteht:
+HILFE
+SCHAUEN
+LICHT und eine Zahl
+TSCHÜSS
+"""
+
+look = """
+Vier Lampen. Von links:
+1  2  3  4
+Hinter jeder wohnt ein Wesen.
+
+Eine Notiz klebt daneben:
+
+"Sie zeigen sich nur, wenn man
+sie der Reihe nach grüßt.
+Ganz rechts wohnt das Älteste.
+Es kommt zuerst.
+Dann das Wesen, das am
+weitesten von ihm weg wohnt.
+Dann der Nachbar des Ältesten.
+Das Schüchterne zuletzt."
+
+Zum Grüßen:  LICHT 2
+"""
+
+greeted = """
+Etwas raschelt. Weiter.
+"""
+
+scared = """
+Husch! Alle Lampen aus.
+Die Wesen verstecken sich.
+Versuch es noch einmal,
+mit Geduld.
+"""
+
+no_such_lamp = """
+Es gibt die Lampen 1 bis 4.
+"""
+
+solved = """
+FELDSTATION 7
+-- Logbuch, Seite 2 --
+
+Sie sind da! Alle vier.
+So lange habe ich gebraucht,
+und du hast es geschafft.
+
+Das Älteste hat auf den Deckel
+gezeigt. Darunter liegt etwas,
+das ich nicht mehr holen
+konnte.
+
+Die nächste Seite fehlt noch.
+"""
+
+already_solved = """
+Die vier Wesen sind schon wach.
+Sie blinzeln dir zu.
+"""
+
+unknown = """
+Das verstehe ich nicht.
+Probier:  HILFE
+"""
+
+bye = """
+Mach's gut.
+Die Station legt sich schlafen.
+"""

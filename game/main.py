@@ -5,8 +5,13 @@ there too.
 """
 
 import os
+import select
+import sys
 
+import style
 from game import LAMPS, Game
+
+IDLE_SECONDS = 10 * 60  # then the station forgets the visitor
 
 lamps = {n: False for n in LAMPS}
 lamps_touched = False
@@ -33,7 +38,7 @@ def show(text):
 
 
 def say(text):
-    show(f"\n{text}\n")
+    show(f"\n{style.ansi(text)}\n")
 
 
 def led(n, on):
@@ -46,13 +51,29 @@ def show_lamps():
     show("   ".join(f"({'*' if on else ' '}) {n}" for n, on in lamps.items()))
 
 
+def read_line(timeout):
+    """One line of input, or None if nothing came within the timeout."""
+    print("> ", end="", flush=True)
+    if not select.select([sys.stdin], [], [], timeout)[0]:
+        return None
+    line = sys.stdin.readline()
+    if not line:
+        raise EOFError
+    return line.rstrip("\n")
+
+
 def main():
     global lamps_touched
     game = Game(say, led)
     game.start()
     try:
         while True:
-            line = input("> ")
+            # only a station that was used has something to forget
+            line = read_line(IDLE_SECONDS if game.used else None)
+            if line is None:
+                game.reset()
+                lamps_touched = False
+                continue
             copy(f"> {line}")
             game.handle(line)
             if lamps_touched:

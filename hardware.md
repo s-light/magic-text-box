@@ -85,6 +85,8 @@ figures and wiring are unverified unless stated otherwise.
 - Paper: 80 mm wide (also 58, 60, 82.5 mm), roll diameter up to 90 mm. Use
   phenol-free rolls.
 - Two-colour printing needs special paper; plan on one colour.
+- 44 columns in the standard font, 56 in the compressed one. The texts are
+  written for 56, so the printer has to be set to compressed.
 - About 2 kg, so the station stays in one place.
 - Programming guide: <https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html>
 

@@ -1,7 +1,10 @@
 import unittest
 
-from game import Game
+import style
+from game import NAME_LENGTH, Game
 from texts import TEXT, t
+
+LINE_LENGTH = 56  # A799, compressed font on 80 mm paper
 
 
 class GameTest(unittest.TestCase):
@@ -13,6 +16,24 @@ class GameTest(unittest.TestCase):
     def play(self, *lines):
         for line in lines:
             self.game.handle(line)
+
+    def test_asks_for_the_name_once(self):
+        self.game.start()
+        self.play("", "Kim", "Kim")
+        greeting = t("welcome2").replace("{name}", "Kim")
+        self.assertEqual(self.said, [t("welcome"), greeting, t("unknown")])
+
+    def test_command_instead_of_name(self):
+        self.game.start()
+        self.play("hilfe")
+        self.assertEqual(self.said[-1], t("help"))
+
+    def test_long_name_fits_the_slip(self):
+        self.game.start()
+        self.play("\x1b" + "x" * 50)
+        self.assertNotIn("\x1b", self.said[-1])
+        self.assertIn("x" * NAME_LENGTH, self.said[-1])
+        self.assertLessEqual(max(map(len, self.said[-1].splitlines())), LINE_LENGTH)
 
     def test_solve(self):
         self.play("licht 4", "LICHT 1", "licht3", "  licht  2 ")
@@ -34,11 +55,34 @@ class GameTest(unittest.TestCase):
         self.play("hilfe", "schauen", "hilfe")
         self.assertEqual(self.said, [t("help"), t("look"), t("help_light")])
 
+    def test_bye_forgets_the_visitor(self):
+        self.game.start()
+        self.play("Kim", "schauen", "licht 4", "tschüss")
+        self.assertEqual(self.said[-1], t("bye"))
+        self.assertFalse(any(self.lamps.values()))
+        self.play("")  # wakes the station
+        self.assertEqual(self.said[-1], t("welcome"))
+        self.assertTrue(self.game.asked_name)
+        self.assertFalse(self.game.seen_note)
+        self.assertEqual(self.game.greeted, 0)
+
+    def test_used_only_after_typing(self):
+        self.game.start()
+        self.play("")
+        self.assertFalse(self.game.used)
+        self.play("Kim")
+        self.assertTrue(self.game.used)
+
     def test_lines_fit_the_slip(self):
-        for key, by_lang in TEXT.items():
-            for text in by_lang.values():
-                for line in text.splitlines():
-                    self.assertLessEqual(len(line), 32, f"{key}: {line}")
+        for lang, texts in TEXT.items():
+            for key, text in texts.items():
+                text = text.replace("{name}", "x" * NAME_LENGTH)
+                for line in style.plain(text).splitlines():
+                    self.assertLessEqual(len(line), LINE_LENGTH, f"{lang} {key}: {line}")
+
+    def test_style_marks(self):
+        self.assertEqual(style.plain("a **b //c//** d ** e"), "a b c d ** e")
+        self.assertEqual(style.ansi("**b**"), "\x1b[1mb\x1b[22m")
 
 
 if __name__ == "__main__":

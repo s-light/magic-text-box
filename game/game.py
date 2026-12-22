@@ -1,27 +1,64 @@
-"""Game logic. No hardware code and no sentences in here."""
+"""
+Game logic.
+
+No hardware code and no sentences in here.
+"""
 
 from texts import t
 
 LAMPS = (1, 2, 3, 4)
 GREETING_ORDER = (4, 1, 3, 2)
+# so that the name fits on a line of the slip
+NAME_LENGTH = 16  
+BYE = ("tschüss", "tschüß", "tschuess")
 
 
 class Game:
     def __init__(self, say, led):
         self.say = say
         self.led = led
+        self._clear()
+
+    def _clear(self):
+        """Forget the visitor."""
+        self.asked_name = False  # waiting for the answer
         self.seen_note = False
         self.greeted = 0  # number of correct greetings in a row
         self.solved = False
+        self.used = False  # something typed since the welcome
+        self.asleep = False  # the next line wakes the station
 
     def start(self):
+        self._clear()
         self.say(t("welcome"))
+        self.asked_name = True
+
+    def reset(self):
+        """Make room for the next visitor, without printing a new welcome yet."""
+        self._clear()
+        for n in LAMPS:
+            self.led(n, False)
+        self.asleep = True
 
     def handle(self, line):
+        if self.asleep:
+            self.start()  # any line, also an empty one
+            return
         words = line.lower().split()
         if not words:
             return
         command, args = words[0], words[1:]
+        self.used = True
+        if command in BYE:
+            self.reset()
+            self.say(t("bye"))
+            return
+        if self.asked_name:
+            self.asked_name = False
+            # a player who starts with a command skips the question
+            if command not in ("hilfe", "schauen") and not command.startswith("licht"):
+                self._greet(line)
+                return
         if command == "hilfe":
             self.say(t("help_light" if self.seen_note else "help"))
         elif command == "schauen":
@@ -29,10 +66,15 @@ class Game:
             self.say(t("look"))
         elif command.startswith("licht"):
             # also accept "licht3"
-            number = command[len("licht"):]
+            number = command[len("licht") :]
             self._light([number] + args if number else args)
         else:
             self.say(t("unknown"))
+
+    def _greet(self, line):
+        # no control characters: they could steer the printer or terminal
+        name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
+        self.say(t("welcome2").replace("{name}", name))
 
     def _light(self, args):
         if len(args) != 1 or args[0] not in [str(n) for n in LAMPS]:

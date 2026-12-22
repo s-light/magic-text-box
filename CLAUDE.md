@@ -66,8 +66,10 @@ from there into tracked files.
   `open_box()`. Only `main.py` and the hardware functions differ between laptop
   and board.
 - Use plain Python with as few dependencies as possible.
-- Keep all texts in one place (`texts.py`); the game logic contains no
-  sentences.
+- Keep all texts in one place (`game/lang/*.toml`, one file per language); the
+  game logic contains no sentences. Style marks are listed at the top of the
+  file and handled in `style.py`.
+- Puzzle logic and hardware actions are Python; text files hold only text.
 - Keep the text output swappable (printer now, maybe a glow writer later).
 
 ## Constraints
