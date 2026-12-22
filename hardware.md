@@ -57,6 +57,20 @@ figures and wiring are unverified unless stated otherwise.
 - Until the printer is there, the output is copied to the serial console (CON2,
   115200 8N1), so no screen is needed. Input stays on the USB keyboard.
 
+## USB stick for progress
+
+- ext4, label `mtb-progress`, mounted at `/mnt/mtb-progress` (set up by
+  `board/install.sh`).
+- `progress.json` holds the solved puzzles and the names players typed. Both
+  apply to everyone. `board/reset-progress.sh` deletes it (from the laptop).
+
+## Audio
+
+- Cheap C-Media USB headphone card (ALSA name `Set`), one 8 Ohm speaker on tip
+  and sleeve. Quiet, but enough for small effects. A PAM8403 amplifier module
+  would make it louder.
+- Sounds are WAV files in `game/sounds/`; replace them with own recordings.
+
 ## Power
 
 - Printer: 24 V DC, about 2.3 A for the 55 W unit. Confirm that the supply is

@@ -27,6 +27,29 @@ class GameTest(unittest.TestCase):
         self.play("tschüss", "", "Alex")
         self.assertEqual(self.said[-1], t("welcome2").replace("{name}", "Alex"))
 
+    def test_progress_survives_a_restart(self):
+        saved = []
+        game = Game(self.said.append, self.lamps.__setitem__, save=saved.append)
+        game.start()
+        for line in ("Kim", "licht 4", "licht 1", "licht 3", "licht 2"):
+            game.handle(line)
+        self.lamps.clear()
+        game = Game(self.said.append, self.lamps.__setitem__, saved[-1])
+        self.assertEqual(self.lamps, {1: True, 2: True, 3: True, 4: True})
+        game.start()
+        game.handle("kim")
+        self.assertEqual(self.said[-1], t("welcome_back").replace("{name}", "kim"))
+        game.handle("licht 2")
+        self.assertEqual(self.said[-1], t("already_solved"))
+        game.reset()
+        self.assertTrue(all(self.lamps.values()))
+
+    def test_rustles_on_each_right_lamp(self):
+        sounds = []
+        self.game.sound = sounds.append
+        self.play("licht 4", "licht 1", "licht 2")
+        self.assertEqual(sounds, ["rascheln", "rascheln"])
+
     def test_full_welcome_until_a_name_is_known(self):
         self.game.start()
         self.play("tschüss", "")

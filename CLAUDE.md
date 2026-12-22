@@ -44,12 +44,15 @@ from there into tracked files.
   No levels released by a teacher.
 - German and English, switched by a physical switch and/or a command
   (`sprache` / `language`). Write the story in one language first.
+- Some puzzles are English only, on purpose: it gets players talking to each
+  other and asking for help.
 - Controller: Banana Pi BPI-M2 Berry, Linux and Python, reachable with
   `ssh magic-text-box`. The game is developed on the laptop for now. A
   microcontroller is added only if a special sensor or similar needs it; none is
   needed now.
 - The system runs read-only so that power cuts do no harm. Game progress goes
-  on a separate USB stick or similar.
+  on a separate USB stick. It is shared: what one player solves stays solved for
+  everyone. Typed names are saved there too; the stick never goes into the repo.
 - Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
   RS-232. Which of the two to use is open.
 - Paper must be phenol-free.
@@ -61,6 +64,7 @@ from there into tracked files.
 - The game lives in `game/`, the board setup in `board/`.
 - Board: `board/deploy.sh` copies the game over and restarts it.
   `board/install.sh` (once, with sudo) makes it start at boot on `tty1`.
+  `board/reset-progress.sh` makes the station forget puzzles and names.
 - Keep the game logic (`game.py`) free of hardware code. It reaches the outside
   world only through small functions such as `say(text)`, `led(n, on)` and
   `open_box()`. Only `main.py` and the hardware functions differ between laptop

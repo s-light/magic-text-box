@@ -14,18 +14,32 @@ BYE = ("tschüss", "tschüß", "tschuess")
 
 
 class Game:
-    def __init__(self, say, led):
+    def __init__(self, say, led, progress=None, save=lambda progress: None,
+                 sound=lambda name: None):
         self.say = say
         self.led = led
-        self.known_names = set()  # only in memory, forgotten at power off
+        self.save = save
+        self.sound = sound
+        # for everyone, and kept: the station as a whole moves forward
+        progress = progress or {}
+        self.solved = progress.get("solved", False)
+        self.known_names = set(progress.get("names", []))
         self._clear()
+        if self.solved:
+            self._lamps(True)
+
+    def _save(self):
+        self.save({"solved": self.solved, "names": sorted(self.known_names)})
+
+    def _lamps(self, on):
+        for n in LAMPS:
+            self.led(n, on)
 
     def _clear(self):
         """Forget the visitor."""
         self.asked_name = False  # waiting for the answer
         self.seen_note = False
         self.greeted = 0  # number of correct greetings in a row
-        self.solved = False
         self.used = False  # something typed since the welcome
         self.asleep = False  # the next line wakes the station
 
@@ -38,8 +52,7 @@ class Game:
     def reset(self):
         """Make room for the next visitor, without printing a new welcome yet."""
         self._clear()
-        for n in LAMPS:
-            self.led(n, False)
+        self._lamps(self.solved)
         self.asleep = True
 
     def handle(self, line):
@@ -77,7 +90,9 @@ class Game:
         # no control characters: they could steer the printer or terminal
         name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
         key = "welcome_back" if name.casefold() in self.known_names else "welcome2"
-        self.known_names.add(name.casefold())
+        if key == "welcome2":
+            self.known_names.add(name.casefold())
+            self._save()
         self.say(t(key).replace("{name}", name))
 
     def _light(self, args):
@@ -90,14 +105,15 @@ class Game:
             self.say(t("already_solved"))
         elif lamp != GREETING_ORDER[self.greeted]:
             self.greeted = 0
-            for n in LAMPS:
-                self.led(n, False)
+            self._lamps(False)
             self.say(t("scared"))
         else:
             self.led(lamp, True)
             self.greeted += 1
+            self.sound("rascheln")
             if self.greeted < len(GREETING_ORDER):
                 self.say(t("greeted"))
             else:
                 self.solved = True
+                self._save()
                 self.say(t("solved"))

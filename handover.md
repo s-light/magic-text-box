@@ -81,6 +81,7 @@ Probier:  HILFE
 ```
 
 **Languages: English and German**
+- Some puzzles are English only, on purpose: it gets players talking to each other and asking for help.
 - The box supports both, switched by a physical switch (toggle or turning knob, one input pin) and/or a command (`sprache` / `language`). The command also works on the laptop.
 - Keep all texts in one place so the game logic never contains a sentence. Write the story in one language first and translate when it is stable.
 
@@ -164,6 +165,7 @@ See [hardware.md](hardware.md).
 - Programming experience of the owner with Arduino-style boards (asked at the start, not answered).
 - Which puzzle direction is the heart of the project (see section 2b).
 - The name of the project.
+- Maybe RFID tags to recognise players (instead of typed names).
 - Where in the building the station stands, and how paper rolls are changed in the final housing.
 - Who tests the first puzzles before the first round.
 

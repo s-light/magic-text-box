@@ -1,13 +1,17 @@
 """Terminal version: the slips and the lamps are shown as text.
 
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
-there too.
+there too. If MTB_PROGRESS names a file, progress is saved in it.
+Sounds are played with aplay, on the device named in MTB_AUDIO if set.
 """
 
 import os
 import select
+import subprocess
 import sys
+from pathlib import Path
 
+import storage
 import style
 from game import LAMPS, Game
 
@@ -51,6 +55,21 @@ def show_lamps():
     show("   ".join(f"({'*' if on else ' '}) {n}" for n, on in lamps.items()))
 
 
+def sound(name):
+    """Play sounds/<name>.wav without waiting for it to end."""
+    device = os.environ.get("MTB_AUDIO")
+    command = ["aplay", "-q"] + (["-D", device] if device else [])
+    try:
+        subprocess.Popen(
+            command + [Path(__file__).parent / "sounds" / f"{name}.wav"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        pass  # no aplay: the game is silent
+
+
 def read_line(timeout):
     """One line of input, or None if nothing came within the timeout."""
     print("> ", end="", flush=True)
@@ -64,7 +83,12 @@ def read_line(timeout):
 
 def main():
     global lamps_touched
-    game = Game(say, led)
+    path = os.environ.get("MTB_PROGRESS")
+    if path:
+        save = lambda progress: storage.save(path, progress)
+        game = Game(say, led, storage.load(path), save, sound)
+    else:
+        game = Game(say, led, sound=sound)
     game.start()
     try:
         while True:

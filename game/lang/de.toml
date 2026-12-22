@@ -1,5 +1,9 @@
 # German texts. 
-# Keep lines at 56 characters or less (printer, compressed font).
+# Keep lines at 
+#   44 (printer, default font)
+#   56 (printer, compressed font)
+# characters or less.
+# 
 # Styles, opened and closed on the same line:
 #   **bold**   
 #   //italic//   
@@ -14,9 +18,8 @@ huch - jemand hat mich geweckt.
 """
 
 welcome1 = """
-ich hab sehr lange geschlafen...
-lange ist es her das jemand mit
-mir in Kontakt getreten ist.
+ich hab sehr lange geschlafen & lange ist es her das 
+jemand mit mir in Kontakt getreten ist.
 wer bist du denn?
 """
 
@@ -33,29 +36,27 @@ Probier:  HILFE
 """
 
 welcome2 = """
-Willkommen {name} in
-dieser etwas magischen Welt.
+Willkommen in dieser etwas 
+magischen Welt {name}!
 
 schau mal da hat was geblitzt.
-mir scheint meine Bewohner
-sind noch da!
+mir scheint meine Bewohner sind noch da!
 
-Die Wesen hier sind scheu,
-und freundlich. Sie mögen
-Geduld und gute Fragen.
+Die Wesen hier sind scheu und freundlich. 
+Sie mögen Geduld und gute Fragen.
 
 Probier:  HILFE
 """
 
 help = """
-Die Station versteht:
+ich verstehe
 HILFE
 SCHAUEN
 TSCHÜSS
 """
 
 help_light = """
-Die Station versteht:
+ich verstehe
 HILFE
 SCHAUEN
 LICHT und eine Zahl
@@ -69,12 +70,9 @@ Hinter jeder wohnt ein Wesen.
 
 Eine Notiz klebt daneben:
 
-"Sie zeigen sich nur, wenn man
-sie der Reihe nach grüßt.
-Ganz rechts wohnt das Älteste.
-Es kommt zuerst.
-Dann das Wesen, das am
-weitesten von ihm weg wohnt.
+"Sie zeigen sich nur, wenn man sie der Reihe nach grüßt.
+Ganz rechts wohnt das Älteste. Es kommt zuerst.
+Dann das Wesen, das am weitesten von ihm weg wohnt.
 Dann der Nachbar des Ältesten.
 Das Schüchterne zuletzt."
 
@@ -86,10 +84,8 @@ Etwas raschelt. Weiter.
 """
 
 scared = """
-Husch! Alle Lampen aus.
-Die Wesen verstecken sich.
-Versuch es noch einmal,
-mit Geduld.
+Husch! Alle Lampen aus die Wesen verstecken sich.
+Versuch es noch einmal..
 """
 
 no_such_lamp = """
