@@ -32,8 +32,10 @@ from there into tracked files.
 
 ## Documents
 
-- `handover.md`: main reference (story, puzzle ideas, hardware, wiring, printer
-  setup, open questions). Read it before design work.
+- `handover.md`: main reference (story, puzzle ideas, open questions). Read it
+  before design work.
+- `hardware.md`: current hardware decisions, work-in-progress ideas, printer
+  setup and wiring. Put hardware changes there.
 
 ## Decided
 
@@ -43,10 +45,13 @@ from there into tracked files.
   No levels released by a teacher.
 - German and English, switched by a physical switch and/or a command
   (`sprache` / `language`). Write the story in one language first.
-- Controller: Adafruit Feather RP2040 USB Host with CircuitPython. The laptop
-  stands in for it for now.
-- Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), connected over
-  RS-232 through a MAX3232.
+- Controller: an older single-board computer (probably a Banana Pi,
+  model to be identified), Linux and Python. The laptop stands in for it for now. A microcontroller is added only if a special sensor or similar needs it;
+  none is needed now.
+- The system runs read-only so that power cuts do no harm. Game progress goes
+  on a separate USB stick or similar.
+- Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
+  RS-232. Which of the two to use is open.
 - Paper must be phenol-free.
 
 ## Code structure
@@ -55,7 +60,7 @@ from there into tracked files.
   world only through small functions such as `say(text)`, `led(n, on)` and
   `open_box()`. Only `main.py` and the hardware functions differ between laptop
   and board.
-- Use plain Python that also runs on CircuitPython.
+- Use plain Python with as few dependencies as possible.
 - Keep all texts in one place; the game logic contains no sentences.
 - Keep the text output swappable (printer now, maybe a glow writer later).
 
@@ -65,13 +70,13 @@ from there into tracked files.
 - Parts must arrive quickly over the holidays, ideally from Germany (no
   AliExpress).
 - Avoid waste and toxic materials where possible; vinyl is disliked.
-- The board's UART is 3.3 V: never connect it to RS-232 directly. Power the
-  printer from its own 24 V supply.
+- A board UART is 3.3 V: never connect it to RS-232 directly (use a MAX3232 or a
+  USB-to-RS232 adapter). Power the printer from its own 24 V supply.
 
 ## Unverified
 
 The MAX3232 pin table and wiring, the DB9 gender and pinout of the printer, and
-prices and stock in the handover have not been checked. Check datasheets and the
+prices and stock in `hardware.md` have not been checked. Check datasheets and the
 printer guide before relying on them.
 
 ## Next step

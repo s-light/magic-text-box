@@ -97,7 +97,7 @@ def t(key):
 ```
 
 - Printer: needs the right code page for ä, ö, ü, ß. See the A799 programming guide. The first test slip should contain all four characters.
-- Keyboard: a German layout on the USB host needs a layout setting (`usb_host.set_user_keymap()` in CircuitPython). On the laptop it works normally.
+- Keyboard: set the German layout in the operating system of the single-board computer.
 - An ordinary keyboard is used for now.
 
 **Look: magical artifact**
@@ -116,7 +116,7 @@ Keep the game logic free of hardware code. Everything the game does to the outsi
 
 - Laptop version: these functions print to the terminal. The game can be developed and tested now, with no hardware.
 - Final version: only `main.py` and the hardware functions change. `game.py` stays the same.
-- Use plain Python in the game, because CircuitPython lacks many libraries.
+- Use plain Python in the game, with as few dependencies as possible.
 - The text output is a separate function so it can be swapped later (printer to glow writer, see section 7).
 
 Starter code:
@@ -148,82 +148,15 @@ while True:
 
 ## 4. Hardware decisions
 
-### Controller
-- Keyboard input needs a board that can act as a **USB host**. A classic ESP32 cannot.
-- Chosen direction: **Adafruit Feather RP2040 USB Host** with CircuitPython. Adafruit has a keyboard guide for it: https://learn.adafruit.com/using-a-keyboard-with-usb-host/overview
-- In CircuitPython the USB keyboard appears as `sys.stdin`. Other boards with USB host (Metro RP2350, Fruit Jam) also work. Keyboards connected directly work from CircuitPython 10.0.0-beta.3 on; earlier versions needed a hub (per the Adafruit guide).
-- PocketBeagle 2 (real Linux) is an alternative. Its USB-C port is meant for connecting to a PC, so a keyboard needs extra wiring or a cape such as the TechLab Cape. Only worth it if real Linux commands are central.
-- For now the laptop is the controller (see section 3).
-
-### Printer: CognitiveTPG A799 (chosen, not yet received)
-- 80 mm direct-thermal receipt printer, ESC/POS emulation (TPG and ESC/POS), 203 dpi.
-- Interfaces on the listing: USB and a 9-pin RS-232C serial port (seen in photos). The printer guide only says "9-pin RS-232C", so **male or female is unknown**. Check when it arrives.
-- Operating voltage 24 V DC, external power supply, about 2.3 A for the 55 W unit. Confirm the supply is included.
-- Paper: 80 mm wide (also 58, 60, 82.5 mm), roll diameter up to 90 mm.
-- It also supports two-colour printing, but that needs special two-colour paper. Plan on one colour.
-- Programming guide: https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html
-- The alternative considered was a Toshiba TRST-A10 (also ESC/POS, USB and RS-232). The A799 was chosen by the owner.
-- First steps when it arrives:
-  1. Print the configuration slip from the printer menu (the user guide shows how). It lists the serial settings such as baud rate. Make sure the interface is set to RS-232.
-  2. Check the USB mode ("Native" or "Printer Class"). In printer class mode, data goes through the operating system, not a COM port.
-  3. Use 80 mm phenol-free rolls.
-- On the laptop, USB can be used for first tests. A USB-to-RS232 adapter allows testing with the same bytes the board will send later.
-- Printer test code (CircuitPython, set the baud rate from the slip):
-
-```python
-import board, busio
-
-uart = busio.UART(board.TX, board.RX, baudrate=19200)  # use the value from your slip
-
-def say(text):
-    uart.write((text + "\n").encode("ascii", "replace"))
-
-say("HELLO. I AM THE MYSTERY BOX.")
-say("\n\n\n")  # feed the paper so you can read it
-```
-
-- German umlauts print as `?` in this simple version. Write ae, oe, ue for now. Look up the printer's code page later.
-- Alternatives for text output that were dropped: used Epson TM-T88 (about 20 to 120 euro on Kleinanzeigen, wide range), 58 mm TTL modules (about 26 to 44 euro). The owner found a cheaper TPG offer.
-
-### RS-232 level shifting
-The board's UART is 3.3 V. RS-232 swings up to about ±12 V, so never connect them directly.
-
-Option A (quick, recommended first): ready-made **MAX3232** breakout.
-- Seeed Studio RS232 to TTL converter (MAX3232IDR) at Eckstein: https://eckstein-shop.de/Seeed-Studio-RS232-to-TTL-Conveter-MAX3232IDR. 4.95 euro plus shipping. Has a female DB9 socket and TX/RX LEDs per the owner. When checked, the page said the item is not available in the delivery country (possibly because of where the request came from). **Verify in the cart.**
-- Make sure it is MAX3232 (3.3 V), not the older MAX232 (5 V).
-- A DB9 socket on the board only plugs straight into a printer that has pins. Otherwise a gender changer is needed.
-
-Option B (compact, later): bare chip **MAX3232CSE+** (Reichelt, about 2.50 euro, supply 3.3 to 5.5 V, narrow SO-16) on a small SO-16 adapter board with a solder DB9 plug, built into the printer's connector tray.
-- Parts: SO-16 narrow adapter board (150 mil, 1.27 mm pitch), 5 x 100 nF ceramic capacitors, solder-type DB9 plug of the right gender, thin 4-wire cable (3.3 V, GND, TX, RX).
-- Wiring (verify against the datasheet before soldering):
-
-| Chip pin   | Connect to                     |
-| ---------- | ------------------------------ |
-| 1 and 3    | capacitor between them         |
-| 4 and 5    | capacitor between them         |
-| 2          | capacitor to GND               |
-| 6          | capacitor to GND               |
-| 16         | 3.3 V, plus capacitor to GND   |
-| 15         | GND, and DB9 pin 5             |
-| 11 (T1IN)  | TX of the board                |
-| 14 (T1OUT) | DB9 data input of the printer  |
-| 12 (R1OUT) | RX of the board                |
-| 13 (R1IN)  | DB9 data output of the printer |
-
-- Which of DB9 pins 2 and 3 is input or output depends on the printer. Check the A799 user guide. If nothing prints, swap the two signal wires (harmless on the 3.3 V side), then check pins 2 and 3 on the RS-232 side and straight versus null-modem cable.
-- Check the handshake settings on the configuration slip (XON/XOFF or none is simplest).
-- Optional: connect RX so the printer can report problems such as paper out.
-
-### Other parts for version 1
-Keyboard (USB), 3 LEDs with resistors, 1 servo (lid), a box. Give the printer its own 24 V supply. Never power it from the board.
+See [hardware.md](hardware.md).
 
 ## 5. Open items and next steps
 
-1. **Wait for the printer**, then check the DB9 gender (male = pins, female = holes) and the contents of the delivery (power supply).
-2. Order, to avoid holiday delays: MAX3232 board or chip parts, and optionally one male and one female solder DB9 plug (cheap).
+1. **Wait for the printer**, then follow the first steps in [hardware.md](hardware.md).
+2. Order parts early to avoid holiday delays (see the to-do list there).
 3. Write the first puzzles in the field-station voice (section 2b), in one language first, using the `t(key)` texts structure. Build them on the laptop using the structure from section 3 and let someone play them.
-4. Print the configuration slip, set up serial, run the test code.
-5. Port `main.py` to the Feather RP2040 USB Host: keyboard on `sys.stdin`, printer on UART through the MAX3232, LEDs and servo on GPIO (drive 3.3 V loads sensibly, power the servo separately if needed).
+4. Get the printer printing from the single-board computer.
+5. Port `main.py` to the single-board computer: USB keyboard, printer on USB or serial, LEDs and servo on GPIO (drive 3.3 V loads sensibly, power the servo separately if needed).
 6. Plan the 3 to 4 puzzles and the final lid reveal. The earlier plan of 8 to 10 levels was reduced for the first round.
 
 ## 6. Open questions to the owner

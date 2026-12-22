@@ -1,0 +1,126 @@
+# Hardware
+
+Work in progress. Status 2026-12-22: nothing built or measured. Prices, current
+figures and wiring are unverified unless stated otherwise.
+
+## Overview
+
+| Part | Choice | State |
+| --- | --- | --- |
+| Computer | Older single-board computer, probably a Banana Pi | model to be identified |
+| Printer | CognitiveTPG A799 | chosen, not yet received |
+| Input | USB keyboard | ordinary keyboard for now |
+| Storage for progress | USB stick or similar | |
+| Lights | A few LEDs, maybe APA102 | idea |
+| Lid | Servo | |
+| Power | Printer's 24 V supply plus a separate 5 V supply of about 30 W | leaning this way |
+
+## Computer
+
+- Runs Linux and Python. The system is read-only so that power cuts do no harm;
+  game progress goes on the separate stick.
+- The model decides the power connector, OS image and GPIO library.
+- Chosen over the PocketBeagle 2 because it is faster to set up (the
+  PocketBeagle 2 needs extra wiring or a cape for a keyboard).
+- A microcontroller is added only if a special sensor or similar needs it. None
+  is needed now.
+- Dropped: Adafruit Feather RP2040 USB Host with CircuitPython.
+
+## Power
+
+- Printer: 24 V DC, about 2.3 A for the 55 W unit. Confirm that the supply is
+  included.
+- Everything else: a second supply, 5 V, about 30 W (6 A). The board needs
+  roughly 2 to 3 A, leaving about 3 A for LEDs and servos.
+- One mains cable: put a small power strip inside the box. Use enclosed,
+  certified supplies, so that no mains wiring is exposed.
+- Feed LEDs and servos directly from the 5 V supply, not through the board.
+  Connect all grounds. Put a capacitor of about 470 uF next to the servo.
+- Alternative: split the 24 V line outside the printer and use a step-down
+  converter (24 V to 5 V, at least 3 A) with a fuse of about 1 A in that branch.
+  This needs a supply with enough spare power (90 W or more for both).
+
+## Lights and lid
+
+- APA102: up to 60 mA per LED at full white (30 LEDs: up to 1.8 A). Shift data
+  and clock from 3.3 V to 5 V with a 74AHCT125.
+- Plain LEDs need series resistors.
+- One servo opens the lid.
+
+## Printer: CognitiveTPG A799
+
+- 80 mm direct thermal, ESC/POS emulation (TPG and ESC/POS), 203 dpi.
+- Interfaces: USB and a 9-pin RS-232C port. **Male or female is unknown.**
+- Paper: 80 mm wide (also 58, 60, 82.5 mm), roll diameter up to 90 mm. Use
+  phenol-free rolls.
+- Two-colour printing needs special paper; plan on one colour.
+- About 2 kg, so the station stays in one place.
+- Programming guide: <https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html>
+
+### First steps when it arrives
+
+1. Check the DB9 gender and the contents (power supply).
+2. Print the configuration slip from the printer menu (see the user guide). It
+   lists the serial settings such as baud rate.
+3. Check the USB mode ("Native" or "Printer Class") and try printing over USB
+   first.
+4. Print a test slip containing the German umlauts and sharp s. Until the code
+   page is set up, write ae, oe, ue, ss.
+
+## Serial connection (fallback if USB does not work out)
+
+Set the printer's interface to RS-232. Handshake: XON/XOFF or none is simplest.
+
+The easiest option is a USB-to-RS232 adapter with a connector that fits the
+printer. Test (needs pyserial, not yet tried):
+
+```python
+import serial
+
+# device name and baud rate depend on the setup; take the rate from the slip
+with serial.Serial("/dev/ttyUSB0", 19200) as port:
+    port.write(b"HELLO. I AM THE MYSTERY BOX.\n\n\n\n")
+```
+
+### Alternative: MAX3232 on the board's UART
+
+Never connect a 3.3 V UART to RS-232 directly. Use a MAX3232 (3.3 V), not the
+older MAX232 (5 V).
+
+- Ready-made: [Seeed Studio converter at Eckstein](https://eckstein-shop.de/Seeed-Studio-RS232-to-TTL-Conveter-MAX3232IDR),
+  4.95 euro plus shipping, female DB9. The page once said it could not be
+  delivered to the country; check in the cart.
+- Bare chip: MAX3232CSE+ (Reichelt, about 2.50 euro, SO-16 narrow) on an adapter
+  board, with 5 x 100 nF capacitors, a solder DB9 plug and a 4-wire cable.
+
+Wiring for the bare chip (check against the datasheet before soldering):
+
+| Chip pin   | Connect to                     |
+| ---------- | ------------------------------ |
+| 1 and 3    | capacitor between them         |
+| 4 and 5    | capacitor between them         |
+| 2          | capacitor to GND               |
+| 6          | capacitor to GND               |
+| 16         | 3.3 V, plus capacitor to GND   |
+| 15         | GND, and DB9 pin 5             |
+| 11 (T1IN)  | TX of the board                |
+| 14 (T1OUT) | DB9 data input of the printer  |
+| 12 (R1OUT) | RX of the board                |
+| 13 (R1IN)  | DB9 data output of the printer |
+
+Which DB9 pin (2 or 3) is the printer's input depends on the printer. If nothing
+prints, swap the two signal wires on the 3.3 V side, then check pins 2 and 3 and
+straight versus null-modem cable.
+
+## To do
+
+- [ ] Identify the board (name printed on it)
+- [ ] SD card, power supply and USB stick
+- [ ] 74AHCT125, if APA102 are used
+- [ ] USB-to-RS232 adapter, if a serial fallback is wanted
+- [ ] Decide where paper rolls are changed in the housing
+
+## Parked
+
+Glow-in-the-dark writer as a later text output:
+<https://github.com/s-light/magic-glow-printer>
