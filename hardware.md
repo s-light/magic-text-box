@@ -53,8 +53,9 @@ figures and wiring are unverified unless stated otherwise.
 - Copy and restart: `board/deploy.sh` (from the laptop).
 - Autostart, once: `ssh -t magic-text-box sudo magic-text-box/board/install.sh`.
   It runs the game on the first console (HDMI and USB keyboard) in place of the
-  login prompt, and sets the German keyboard layout. Until the printer is there,
-  a screen on HDMI is needed to see the output.
+  login prompt, and sets the German keyboard layout.
+- Until the printer is there, the output is copied to the serial console (CON2,
+  115200 8N1), so no screen is needed. Input stays on the USB keyboard.
 
 ## Power
 
@@ -149,6 +150,7 @@ straight versus null-modem cable.
 - [ ] 74AHCT125, if APA102 are used
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted
 - [ ] Decide where paper rolls are changed in the housing
+- [ ] Later: clone the git repo onto the board, as a reference
 
 ## Parked
 

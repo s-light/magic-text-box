@@ -8,11 +8,15 @@ StartLimitIntervalSec=0
 
 [Service]
 User=mtb
+# may write to the serial port while it shows the login prompt
+SupplementaryGroups=tty
 WorkingDirectory=/home/mtb/magic-text-box
-ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/main.py
+ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/game/main.py
 Restart=always
 RestartSec=1
 Environment=LANG=C.UTF-8 TERM=linux PYTHONDONTWRITEBYTECODE=1
+# show the output on the serial console too (no screen needed)
+Environment=MTB_COPY_TO=/dev/ttyS0
 StandardInput=tty
 StandardOutput=tty
 StandardError=journal

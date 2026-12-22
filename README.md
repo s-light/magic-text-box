@@ -3,9 +3,9 @@ a magical mystical *box* that can be mainly interacted with via typing.
 
 ## Play the first puzzle
 
-    python3 main.py
+    python3 game/main.py
 
-The texts are German. Quit with Ctrl+D. Tests: `python3 -m unittest`.
+The texts are German. Quit with Ctrl+D. Tests: `python3 -m unittest discover game`.
 
 ## License
 

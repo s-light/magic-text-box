@@ -56,7 +56,9 @@ from there into tracked files.
 
 ## Code structure
 
-- Play on the laptop: `python3 main.py`. Tests: `python3 -m unittest`.
+- Play on the laptop: `python3 game/main.py`. Tests:
+  `python3 -m unittest discover game`.
+- The game lives in `game/`, the board setup in `board/`.
 - Board: `board/deploy.sh` copies the game over and restarts it.
   `board/install.sh` (once, with sudo) makes it start at boot on `tty1`.
 - Keep the game logic (`game.py`) free of hardware code. It reaches the outside
