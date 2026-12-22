@@ -17,6 +17,13 @@ figures and wiring are unverified unless stated otherwise.
 
 ## Computer
 
+- Boards on hand (none tested yet): Radxa ROCK 3A, ROCK Pi 4C Plus (V1.2),
+  Banana Pi BPI-M5, Banana Pi BPI-M2 Berry (V1.0).
+- Suggested, not yet decided: BPI-M5 (ready-made Armbian images). The M2 Berry
+  is powerful enough too. Armbian has a community-supported build config for it
+  (`bananapim2berry.csc`), but no ready-made image turned up, so it would have
+  to be built with <https://github.com/armbian/build> (not tried).
+- BPI-M5 power: a plain 5 V supply, not a USB PD one (note on Armbian's page).
 - Runs Linux and Python. The system is read-only so that power cuts do no harm;
   game progress goes on the separate stick.
 - The model decides the power connector, OS image and GPIO library.
@@ -114,7 +121,7 @@ straight versus null-modem cable.
 
 ## To do
 
-- [ ] Identify the board (name printed on it)
+- [ ] Pick the board and boot it once
 - [ ] SD card, power supply and USB stick
 - [ ] 74AHCT125, if APA102 are used
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted
