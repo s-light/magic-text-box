@@ -1,0 +1,25 @@
+[Unit]
+Description=Magic text box game on the first console
+After=systemd-user-sessions.service console-setup.service plymouth-quit-wait.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+# keep restarting, however often a player ends the game
+StartLimitIntervalSec=0
+
+[Service]
+User=mtb
+WorkingDirectory=/home/mtb/magic-text-box
+ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/main.py
+Restart=always
+RestartSec=1
+Environment=LANG=C.UTF-8 TERM=linux PYTHONDONTWRITEBYTECODE=1
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+
+[Install]
+WantedBy=multi-user.target

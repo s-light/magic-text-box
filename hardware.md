@@ -48,6 +48,14 @@ figures and wiring are unverified unless stated otherwise.
   is needed now.
 - Dropped: Adafruit Feather RP2040 USB Host with CircuitPython.
 
+## Game on the board
+
+- Copy and restart: `board/deploy.sh` (from the laptop).
+- Autostart, once: `ssh -t magic-text-box sudo magic-text-box/board/install.sh`.
+  It runs the game on the first console (HDMI and USB keyboard) in place of the
+  login prompt, and sets the German keyboard layout. Until the printer is there,
+  a screen on HDMI is needed to see the output.
+
 ## Power
 
 - Printer: 24 V DC, about 2.3 A for the 55 W unit. Confirm that the supply is
