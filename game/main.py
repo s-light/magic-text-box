@@ -1,5 +1,6 @@
 """The game in a terminal: the slips and the lamps are shown as text.
 
+If MTB_PRINTER names the printer's device, the slips are printed there.
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
 there too. If MTB_PROGRESS names a file, progress is saved in it.
 Sounds are played with aplay, on the device named in MTB_AUDIO if set.
@@ -26,19 +27,24 @@ lamps_touched = False
 strip = None  # the real LEDs, if there are any
 
 
-def copy(text):
-    path = os.environ.get("MTB_COPY_TO")
+def send(variable, data):
+    """Write to the device named in the environment variable, if it is set."""
+    path = os.environ.get(variable)
     if not path:
         return
     # opened each time: a login on the serial port cuts off open handles
     try:
         fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_NOCTTY | os.O_NONBLOCK)
         try:
-            os.write(fd, f"{text}\n".encode())
+            os.write(fd, data)
         finally:
             os.close(fd)
     except OSError:
         pass  # the game must go on without it
+
+
+def copy(text):
+    send("MTB_COPY_TO", f"{text}\n".encode())
 
 
 def show(text):
@@ -48,6 +54,7 @@ def show(text):
 
 def say(text):
     show(f"\n{style.ansi(text)}\n")
+    send("MTB_PRINTER", style.printer(text))
 
 
 def led(n, on):

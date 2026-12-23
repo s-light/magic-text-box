@@ -201,6 +201,13 @@ The game uses the reader if `MTB_RFID` holds the bus number (set in
 - About 2 kg, so the station stays in one place.
 - Programming guide: <https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html>
 
+### Cutting
+
+`!!CUT!!` in a text shows as a cutting line in the terminal. With `MTB_PRINTER`
+set to the printer's device, the slips are printed there and the mark sends
+`GS V 66 0` (feed to the knife, partial cut; from the programming guide). Not
+tried on the printer.
+
 ### First steps when it arrives
 
 1. Check the DB9 gender and the contents (power supply).
