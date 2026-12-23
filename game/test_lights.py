@@ -23,6 +23,21 @@ class LightsTest(unittest.TestCase):
             self.assertEqual(data[5:8], bytes((blue, green, red)))
             self.assertNotEqual(data[21:24], bytes(3))  # LED 5
 
+    def test_effect_ends_with_the_lamps_as_before(self):
+        strip = lights.Lights("unused")
+        strip.pixels.show = lambda: None
+        strip.lamp(1, True)
+        for _ in range(30):
+            strip.step()
+        for name in lights.EFFECTS:
+            strip.effect(name)
+            seen = []
+            for _ in range(60):
+                strip.step()
+                seen.append(list(strip.level))
+            self.assertNotEqual(min(seen), max(seen), name)
+            self.assertEqual(strip.level, [1.0, 0.0, 0.0, 0.0], name)
+
     def test_off_leaves_every_led_dark(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "spi"

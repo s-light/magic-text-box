@@ -115,6 +115,8 @@ cannot damage the system. The progress stick stays writable. Set up once:
 
 - Cheap C-Media USB headphone card (ALSA name `Set`), one 8 Ohm speaker on tip
   and sleeve. Quiet, but enough for small effects.
+- Two speakers are planned: keep sounds in stereo, some may use left and right.
+  With the one speaker only the left channel is heard.
 - Sounds are WAV files in `game/sounds/`; replace them with own recordings.
 - The game sets the card's volume (`VOLUME` in `game/main.py`) before each sound,
   because the card may not be there yet when the game starts.

@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 import style
 from game import NAME_LENGTH, TAGS, Game
@@ -14,7 +15,7 @@ class RestoreTest(unittest.TestCase):
         game.known_names.add("new")
         game.restore({"solved": True, "names": ["old"]})
         self.assertTrue(game.solved)
-        self.assertTrue(all(lit.values()) and len(lit) == 4)
+        self.assertEqual(lit, {})  # the lamps stay dark
         self.assertEqual(saved, [{"solved": True, "names": ["new", "old"]}])
 
 
@@ -46,20 +47,39 @@ class GameTest(unittest.TestCase):
             game.handle(line)
         self.lamps.clear()
         game = Game(self.said.append, self.lamps.__setitem__, saved[-1])
-        self.assertEqual(self.lamps, {1: True, 2: True, 3: True, 4: True})
+        self.assertEqual(self.lamps, {})  # dark after a restart
         game.start()
         game.handle("kim")
         self.assertEqual(self.said[-1], t("welcome_back").replace("{name}", "kim"))
         game.handle("licht 2")
         self.assertEqual(self.said[-1], t("already_solved"))
+        self.assertEqual(self.lamps, {})
         game.reset()
-        self.assertTrue(all(self.lamps.values()))
+        self.assertEqual(self.lamps, {1: False, 2: False, 3: False, 4: False})
 
     def test_rustles_on_each_right_lamp(self):
         sounds = []
         self.game.sound = sounds.append
         self.play("licht 4", "licht 1", "licht 2")
         self.assertEqual(sounds, ["rascheln", "rascheln"])
+
+    def test_new_name_flashes_and_a_solved_lamp_blinks(self):
+        effects, sounds = [], []
+        self.game.effect = effects.append
+        self.game.sound = sounds.append
+        self.game.start()
+        self.play("Kim", "tschüss", "", "kim")
+        self.assertEqual(effects, ["flash"])
+        self.play("licht 4", "licht 1", "licht 3", "licht 2", "licht 1")
+        self.assertEqual(effects, ["flash", "blink"])
+        self.assertEqual(sounds[-1], "de_gold")
+
+    def test_every_sound_has_its_file(self):
+        sounds = []
+        self.game.sound = sounds.append
+        self.play("licht 4", "licht 1", "licht 3", "licht 2")
+        for name in sounds:
+            self.assertTrue((Path(__file__).parent / "sounds" / f"{name}.wav").is_file())
 
     def test_full_welcome_until_a_name_is_known(self):
         self.game.start()

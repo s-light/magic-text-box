@@ -28,18 +28,18 @@ class Game:
         progress=None,
         save=lambda progress: None,
         sound=lambda name: None,
+        effect=lambda name: None,
     ):
         self.say = say
         self.led = led
         self.save = save
         self.sound = sound
+        self.effect = effect  # a short show of the four lamps
         # for everyone, and kept: the station as a whole moves forward
         progress = progress or {}
         self.solved = progress.get("solved", False)
         self.known_names = set(progress.get("names", []))
         self._clear()
-        if self.solved:
-            self._lamps(True)
 
     def restore(self, progress):
         """Saved progress that arrives late, merged with what happened since."""
@@ -48,8 +48,6 @@ class Game:
         new = (self.solved and not solved) or bool(self.known_names - names)
         self.solved = self.solved or solved
         self.known_names |= names
-        if self.solved:
-            self._lamps(True)
         if new:
             self._save()
 
@@ -77,7 +75,7 @@ class Game:
     def reset(self):
         """Make room for the next visitor, without printing a new welcome yet."""
         self._clear()
-        self._lamps(self.solved)
+        self._lamps(False)
         self.asleep = True
 
     def handle(self, line):
@@ -124,7 +122,7 @@ class Game:
         name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
         key = "welcome_back" if name.casefold() in self.known_names else "welcome2"
         if key == "welcome2":
-            # short flash of the 4 lamps
+            self.effect("flash")
             self.known_names.add(name.casefold())
             self._save()
         self.say(t(key).replace("{name}", name))
@@ -135,9 +133,9 @@ class Game:
             return
         lamp = int(args[0])
         if self.solved:
-            self.led(lamp, True)
+            # only a blink: afterwards the lamps are as before
             self.say(t("already_solved"))
-            # animation: blinzeln for all 4
+            self.effect("blink")
         elif lamp != GREETING_ORDER[self.greeted]:
             self.greeted = 0
             self._lamps(False)

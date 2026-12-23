@@ -23,6 +23,12 @@ HEART_SECONDS = 5  # one breath
 FADE_SECONDS = 0.6  # a lamp going on or off
 FRAME_SECONDS = 0.03
 LAMPS = 4
+EFFECT_FADE_SECONDS = 0.15  # effects are quicker than a lamp going on or off
+# name: (seconds, level of all four lamps), then each lamp is as before
+EFFECTS = {
+    "flash": ((0.3, 1.0),),
+    "blink": ((0.3, 1.0), (0.2, 0.0), (0.3, 1.0), (0.2, 0.0)),
+}
 
 
 class Pixels(PixelBuf):
@@ -60,6 +66,7 @@ class Lights:
         )
         self.target = [0.0] * LAMPS
         self.level = [0.0] * LAMPS
+        self.frames = []  # the rest of the running effect, a level per frame
         self.stopping = threading.Event()
         self.thread = None
 
@@ -67,10 +74,23 @@ class Lights:
         """Lamp 1 is the first LED of the strip."""
         self.target[n - 1] = 1.0 if on else 0.0
 
+    def effect(self, name):
+        self.frames = [
+            level
+            for seconds, level in EFFECTS[name]
+            for _ in range(round(seconds / FRAME_SECONDS))
+        ]
+
     def step(self):
         """Draw one frame."""
-        change = FRAME_SECONDS / FADE_SECONDS
-        for i, target in enumerate(self.target):
+        frames = self.frames  # effect() may replace the list meanwhile
+        if frames:
+            targets = [frames.pop(0)] * LAMPS
+            change = FRAME_SECONDS / EFFECT_FADE_SECONDS
+        else:
+            targets = self.target
+            change = FRAME_SECONDS / FADE_SECONDS
+        for i, target in enumerate(targets):
             level = self.level[i]
             level += max(-change, min(change, target - level))
             self.level[i] = level

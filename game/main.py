@@ -11,10 +11,12 @@ If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
 import os
+import queue
 import select
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -75,8 +77,27 @@ def show_lamps():
     show("   ".join(f"({'*' if on else ' '}) {n}" for n, on in lamps.items()))
 
 
+def effect(name):
+    show(f"[lamps: {name}]")
+    if strip:
+        strip.effect(name)
+
+
+sounds = queue.Queue()
+
+
 def sound(name):
-    """Play sounds/<name>.wav without waiting for it to end."""
+    """Play sounds/<name>.wav after the ones before it; the game does not wait."""
+    sounds.put(name)
+
+
+def play_sounds():
+    # one at a time: the sound card takes only one player
+    while True:
+        play(sounds.get())
+
+
+def play(name):
     device = os.environ.get("MTB_AUDIO")
     command = ["aplay", "-q"] + (["-D", device] if device else [])
     try:
@@ -90,7 +111,7 @@ def sound(name):
                 stderr=subprocess.DEVNULL,
                 timeout=2,
             )
-        subprocess.Popen(
+        subprocess.run(
             command + [Path(__file__).parent / "sounds" / f"{name}.wav"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
@@ -131,6 +152,7 @@ def main():
     global lamps_touched, strip
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, stop)
+    threading.Thread(target=play_sounds, daemon=True).start()
     device = os.environ.get("MTB_LEDS")
     if device:
         strip = lights.Lights(device)
@@ -138,10 +160,10 @@ def main():
     path = os.environ.get("MTB_PROGRESS")
     if path:
         stick = storage.Stick(path)
-        game = Game(say, led, save=stick.save, sound=sound)
+        game = Game(say, led, save=stick.save, sound=sound, effect=effect)
         tick = lambda: stick.poll(game.restore)
     else:
-        game = Game(say, led, sound=sound)
+        game = Game(say, led, sound=sound, effect=effect)
         tick = lambda: None
     tick()  # already there: the welcome knows about earlier visitors
     bus = os.environ.get("MTB_RFID")
