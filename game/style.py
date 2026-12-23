@@ -1,14 +1,18 @@
 """Style marks in the texts, turned into what the output understands.
 
-!!CUT!! cuts the paper; in a terminal it shows as a cutting line.
+!!CUT!! cuts the paper off, !!CUTHANG!! leaves it hanging by a small strip.
+In a terminal both show as a cutting line.
 """
 
 import re
 
-CUT = "!!CUT!!"
-CUT_LINE = "- " * 11 + "8< cut here " + "- " * 11  # as wide as the slip
-# ESC/POS "GS V 66 0": feed to the knife, then a partial cut
-PRINTER_CUT = b"\x1dVB\x00"
+# mark: (line in a terminal, ESC/POS command). The lines are as wide as the slip.
+# "GS V m 0" feeds to the knife, then cuts: m = 65 fully, 66 partially.
+CUTS = {
+    "!!CUT!!": ("- " * 11 + "8< cut here " + "- " * 11, b"\x1dVA\x00"),
+    "!!CUTHANG!!": ("- " * 9 + "8< cut, left hanging" + " -" * 9, b"\x1dVB\x00"),
+}
+CUT_MARK = re.compile("(" + "|".join(CUTS) + ")")
 # until the printer's code page is set up
 ASCII = str.maketrans(
     {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"}
@@ -34,17 +38,25 @@ def _replace(text, render):
     return text
 
 
+def _cut_lines(text):
+    return CUT_MARK.sub(lambda m: CUTS[m[1]][0], text)
+
+
 def plain(text):
-    return _replace(text, lambda m: m[2]).replace(CUT, CUT_LINE)
+    return _cut_lines(_replace(text, lambda m: m[2]))
 
 
 def printer(text):
     """The bytes for one slip on the printer. Styles are left out for now."""
-    parts = text.split(CUT)
-    return PRINTER_CUT.join(
-        _replace(part, lambda m: m[2]).translate(ASCII).encode("ascii", "replace")
-        for part in parts
-    ) + (b"\n" if parts[-1] else b"")
+    parts = CUT_MARK.split(text)  # text, mark, text, mark, ..., text
+    data = b""
+    for i, part in enumerate(parts):
+        if i % 2:
+            data += CUTS[part][1]
+        else:
+            plain_part = _replace(part, lambda m: m[2]).translate(ASCII)
+            data += plain_part.encode("ascii", "replace")
+    return data + (b"\n" if parts[-1] else b"")
 
 
 def ansi(text):
@@ -52,4 +64,4 @@ def ansi(text):
         on, off = ANSI[m[1]]
         return f"\x1b[{on}m{m[2]}\x1b[{off}m"
 
-    return _replace(text, render).replace(CUT, CUT_LINE)
+    return _cut_lines(_replace(text, render))

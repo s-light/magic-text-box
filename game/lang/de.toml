@@ -12,7 +12,8 @@
 #   ^^tall^^   
 #   ##white on black##
 # {name} is replaced by the player's name.
-#   !!CUT!!   cut the paper here
+#   !!CUT!!       cut the paper off here
+#   !!CUTHANG!!   cut, but leave it hanging
 
 welcome0 = """
 huch - jemand hat mich geweckt.
