@@ -9,13 +9,26 @@ from texts import t
 LAMPS = (1, 2, 3, 4)
 GREETING_ORDER = (4, 1, 3, 2)
 # so that the name fits on a line of the slip
-NAME_LENGTH = 16  
+NAME_LENGTH = 16
 BYE = ("tschüss", "tschüß", "tschuess")
+
+# tag number: its text in the language file
+TAGS = {
+    "6CECA204": "tag_gold",
+    "6C2CA304": "tag_artifact",
+    "793EA204": "tag_not_useful",
+}
 
 
 class Game:
-    def __init__(self, say, led, progress=None, save=lambda progress: None,
-                 sound=lambda name: None):
+    def __init__(
+        self,
+        say,
+        led,
+        progress=None,
+        save=lambda progress: None,
+        sound=lambda name: None,
+    ):
         self.say = say
         self.led = led
         self.save = save
@@ -85,6 +98,14 @@ class Game:
             self._light([number] + args if number else args)
         else:
             self.say(t("unknown"))
+
+    def tag(self, uid):
+        """An object was put on the reader. Not typed input: an open name
+        question stays open."""
+        if self.asleep:
+            self.start()
+        self.used = True
+        self.say(t(TAGS.get(uid, "tag_unknown")))
 
     def _greet(self, line):
         # no control characters: they could steer the printer or terminal

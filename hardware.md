@@ -6,17 +6,17 @@ figures and wiring are unverified unless stated otherwise.
 
 ## Overview
 
-| Part | Choice | State |
-| --- | --- | --- |
-| Computer | Banana Pi BPI-M2 Berry | chosen, Armbian boots, SSH works |
-| Printer | CognitiveTPG A799 | chosen, not yet received |
-| Input | USB keyboard | ordinary keyboard for now |
-| Storage for progress | Small USB stick (ext4) | in use |
-| Audio | USB headphone card and 8 Ohm speaker | in use |
-| RFID reader | USB keyboard type or PN532 | idea |
-| Lights | A few LEDs, maybe APA102 | idea |
-| Lid | Servo | |
-| Power | Printer's 24 V supply plus a separate 5 V supply of about 30 W | leaning this way |
+| Part                 | Choice                                                         | State                            |
+| -------------------- | -------------------------------------------------------------- | -------------------------------- |
+| Computer             | Banana Pi BPI-M2 Berry                                         | chosen, Armbian boots, SSH works |
+| Printer              | CognitiveTPG A799                                              | chosen, not yet received         |
+| Input                | USB keyboard                                                   | ordinary keyboard for now        |
+| Storage for progress | Small USB stick (ext4)                                         | in use                           |
+| Audio                | USB headphone card and 8 Ohm speaker                           | in use                           |
+| RFID reader          | PN532 module on I2C                                            | wired, answers on I2C            |
+| Lights               | A few LEDs, maybe APA102                                       | idea                             |
+| Lid                  | Servo                                                          |                                  |
+| Power                | Printer's 24 V supply plus a separate 5 V supply of about 30 W | leaning this way                 |
 
 ## Computer
 
@@ -70,9 +70,16 @@ figures and wiring are unverified unless stated otherwise.
 ## Audio
 
 - Cheap C-Media USB headphone card (ALSA name `Set`), one 8 Ohm speaker on tip
-  and sleeve. Quiet, but enough for small effects. A PAM8403 amplifier module
-  would make it louder.
+  and sleeve. Quiet, but enough for small effects.
 - Sounds are WAV files in `game/sounds/`; replace them with own recordings.
+- Planned: keep the USB card and put a PAM8406 amplifier (5 V, with volume knob)
+  behind it. Speaker only between the + and - of one channel, neither to GND.
+  <https://www.tinytronics.nl/en/audio/amplifiers/2x6w-stereo-audio-amplifier-mini-5v-pam8406-volume-control>
+- The onboard jack is not used: its codec is disabled in the current image's
+  device tree.
+- No I2S on the M2 Berry's 40-pin header, whatever the vendor page suggests, so
+  I2S audio boards such as the Waveshare WM8960 HAT do not work here. See
+  <https://forum.banana-pi.org/t/how-to-connect-my-audio-card-with-i2s/6324/3>.
 
 ## Power
 
@@ -94,6 +101,53 @@ figures and wiring are unverified unless stated otherwise.
   and clock from 3.3 V to 5 V with a 74AHCT125.
 - Plain LEDs need series resistors.
 - One servo opens the lid.
+
+## RFID reader: PN532 on I2C
+
+Same module as in <https://github.com/s-light/haptic_audio_player>. Switch the
+board off and unplug it before wiring.
+
+```
+BPI-M2 Berry, 40-pin header                          PN532 module
+
+               (1)  (2)
+   3.3 V  <----  o  o                                VCC
+     SDA  <----  o  o                                GND
+     SCL  <----  o  o  ---->  GND                    SDA
+                 o  o                                SCL
+                 :  :
+              (39)  (40)
+
+   pin 1  3.3 V  ----------------------------------  VCC
+   pin 3  SDA (PB21, i2c2)  -----------------------  SDA
+   pin 5  SCL (PB20, i2c2)  -----------------------  SCL
+   pin 6  GND  ------------------------------------  GND
+```
+
+- Use 3.3 V, not 5 V (pins 2 and 4), so that the I2C lines stay at 3.3 V.
+- Find pin 1 by the marking on the board before connecting.
+- DIP switches on the module to I2C: usually first ON, second OFF. Check the
+  table printed on the module.
+- IRQ and RSTO stay unconnected.
+- I2C address 0x24.
+
+Enable the bus once (then reboot):
+
+```
+echo overlays=i2c2 | sudo tee -a /boot/armbianEnv.txt
+```
+
+Check with the reader connected (package `i2c-tools`); `24` should show up:
+
+```
+/usr/sbin/i2cdetect -y 2
+```
+
+Tested 2026-12-23: the module answers at 0x24 (firmware 1.6) with the first
+switch ON and the second OFF. With both OFF it does not answer. A 4-byte tag was read.
+
+The game uses the reader if `MTB_RFID` holds the bus number (set in
+`board/magic-text-box.service`). Code: `game/rfid.py` and `game/pn532.py`.
 
 ## Printer: CognitiveTPG A799
 
@@ -167,7 +221,7 @@ straight versus null-modem cable.
 - [x] Pick the board and boot it once
 - [x] USB stick
 - [ ] SD card and power supply for the final build
-- [ ] RFID reader and tags
+- [ ] RFID reader and tags (reader works, no tags placed yet)
 - [ ] LEDs and lid servo
 - [ ] Make the system read-only
 - [ ] 74AHCT125, if APA102 are used

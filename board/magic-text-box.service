@@ -12,8 +12,9 @@ StartLimitIntervalSec=0
 User=mtb
 # volume of the USB audio card; '-': the game starts without the card too
 ExecStartPre=-/usr/bin/amixer -q -c Set sset PCM 70%%
-# may write to the serial port while it shows the login prompt
-SupplementaryGroups=tty
+# may write to the serial port while it shows the login prompt,
+# and use the I2C bus of the RFID reader
+SupplementaryGroups=tty i2c
 WorkingDirectory=/home/mtb/magic-text-box
 ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/game/main.py
 Restart=always
@@ -23,6 +24,8 @@ Environment=LANG=C.UTF-8 TERM=linux PYTHONDONTWRITEBYTECODE=1
 Environment=MTB_COPY_TO=/dev/ttyS0
 # the USB audio card, by its ALSA name
 Environment=MTB_AUDIO=plughw:CARD=Set
+# I2C bus of the RFID reader (/dev/i2c-2)
+Environment=MTB_RFID=2
 # solved puzzles and known names, on the USB stick
 Environment=MTB_PROGRESS=/mnt/mtb-progress/progress.json
 StandardInput=tty

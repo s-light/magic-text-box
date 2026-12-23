@@ -1,7 +1,7 @@
 import unittest
 
 import style
-from game import NAME_LENGTH, Game
+from game import NAME_LENGTH, TAGS, Game
 from texts import TEXT, t
 
 LINE_LENGTH = 56  # A799, compressed font on 80 mm paper
@@ -60,6 +60,27 @@ class GameTest(unittest.TestCase):
         self.play("", "Kim", "Kim")
         greeting = t("welcome2").replace("{name}", "Kim")
         self.assertEqual(self.said, [self.first_welcome(), greeting, t("unknown")])
+
+    def test_tag_is_not_taken_as_the_name(self):
+        self.game.start()
+        self.game.tag("04AABBCC")
+        self.assertEqual(self.said[-1], t("tag_unknown"))
+        self.play("Kim")
+        self.assertEqual(self.said[-1], t("welcome2").replace("{name}", "Kim"))
+
+    def test_each_known_tag_has_its_own_text(self):
+        for uid in TAGS:
+            self.game.tag(uid)
+        self.assertEqual(self.said, [t(key) for key in TAGS.values()])
+        self.assertEqual(len(set(self.said)), len(TAGS))
+
+    def test_tag_wakes_the_station(self):
+        self.game.start()
+        self.play("tschüss")
+        self.said.clear()
+        self.game.tag("04AABBCC")
+        self.assertEqual(self.said, [self.first_welcome(), t("tag_unknown")])
+        self.assertTrue(self.game.used)
 
     def test_command_instead_of_name(self):
         self.game.start()

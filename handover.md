@@ -157,7 +157,8 @@ Done: first puzzle (greet four Wesen in the right order), running on the board a
 boot, texts in `game/lang/de.toml`, saved progress, rustling sound.
 
 1. **RFID artifacts** (next): things hidden in the building that pupils bring to
-   the station. See below.
+   the station. The reader works and the game notices tags, but no tag has a
+   meaning yet.
 2. Puzzles 2 to 4 and the final entry that opens the lid. Logbook page 2 ends
    with "the next page is still missing".
 3. Order parts early (holidays): RFID reader and tags, LEDs, level shifter,
@@ -171,13 +172,11 @@ boot, texts in `game/lang/de.toml`, saved progress, rustling sound.
 8. Play test with someone who does not know the solution. Before the real start,
    run `board/reset-progress.sh`.
 
-### RFID: starting points (suggested, not decided)
+### RFID
 
-- A USB reader that acts as a keyboard needs no wiring or driver: it types the
-  tag number and Enter. The alternative is a PN532 module on I2C.
-- Reader and tags must use the same frequency (125 kHz or 13.56 MHz).
-- The game reads lines from standard input, so a tag arrives like typed text. It
-  has to be recognised before the name question takes it as a name.
+- PN532 module on I2C, see [hardware.md](hardware.md).
+- A tag is its own kind of input (`Game.tag`), never typed text, so it cannot be
+  taken as a name.
 - Tags could later also identify players, instead of typed names.
 
 ## 6. Open questions to the owner

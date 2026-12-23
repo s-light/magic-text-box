@@ -3,6 +3,7 @@
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
 there too. If MTB_PROGRESS names a file, progress is saved in it.
 Sounds are played with aplay, on the device named in MTB_AUDIO if set.
+If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
 """
 
 import os
@@ -11,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import rfid
 import storage
 import style
 from game import LAMPS, Game
@@ -70,15 +72,21 @@ def sound(name):
         pass  # no aplay: the game is silent
 
 
-def read_line(timeout):
-    """One line of input, or None if nothing came within the timeout."""
+def wait_for_input(timeout, reader):
+    """("line", text) from the keyboard, ("tag", uid) from the RFID reader, or
+    None if nothing came within the timeout."""
     print("> ", end="", flush=True)
-    if not select.select([sys.stdin], [], [], timeout)[0]:
+    sources = [sys.stdin] + ([reader] if reader else [])
+    ready = select.select(sources, [], [], timeout)[0]
+    if not ready:
         return None
+    if reader in ready:
+        print()  # leave the prompt line
+        return "tag", reader.get()
     line = sys.stdin.readline()
     if not line:
         raise EOFError
-    return line.rstrip("\n")
+    return "line", line.rstrip("\n")
 
 
 def main():
@@ -89,17 +97,24 @@ def main():
         game = Game(say, led, storage.load(path), save, sound)
     else:
         game = Game(say, led, sound=sound)
+    bus = os.environ.get("MTB_RFID")
+    reader = rfid.Reader(int(bus)) if bus else None
     game.start()
     try:
         while True:
             # only a station that was used has something to forget
-            line = read_line(IDLE_SECONDS if game.used else None)
-            if line is None:
+            event = wait_for_input(IDLE_SECONDS if game.used else None, reader)
+            if event is None:
                 game.reset()
                 lamps_touched = False
                 continue
-            copy(f"> {line}")
-            game.handle(line)
+            kind, value = event
+            if kind == "tag":
+                copy(f"[tag {value}]")  # to find out the number of a new tag
+                game.tag(value)
+            else:
+                copy(f"> {value}")
+                game.handle(value)
             if lamps_touched:
                 show_lamps()
                 lamps_touched = False

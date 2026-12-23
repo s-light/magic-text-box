@@ -93,24 +93,33 @@ Es gibt die Lampen 1 bis 4.
 """
 
 solved = """
-FELDSTATION 7
--- Logbuch, Seite 2 --
+Alle Wesen sind nun wach :-)
+schön, dass du es geschafft hast!
 
-Sie sind da! Alle vier.
-So lange habe ich gebraucht,
-und du hast es geschafft.
-
-Das Älteste hat auf den Deckel
-gezeigt. Darunter liegt etwas,
-das ich nicht mehr holen
-konnte.
-
-Die nächste Seite fehlt noch.
+Sie haben gerade etwas geflüstert - hast du es gehört?
 """
 
 already_solved = """
 Die vier Wesen sind schon wach.
 Sie blinzeln dir zu.
+"""
+
+# objects on the RFID reader, see TAGS in game.py
+tag_gold = """
+Oh, das glänzt! Gold.
+"""
+
+tag_artifact = """
+Ein Artefakt. Ist das vielleicht ein Schlüssel?
+"""
+
+tag_not_useful = """
+Das ist momentan noch unbrauchbar für uns.
+"""
+
+# an object on the RFID reader that the station does not know
+tag_unknown = """
+Dieses Ding ist mir noch unbekannt.
 """
 
 unknown = """
