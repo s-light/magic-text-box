@@ -19,7 +19,7 @@
 <text x="580" y="343" font-size="13" fill="#9aa3b2" text-anchor="start">1 ON, 2 OFF</text>
 <rect x="60" y="530" width="260" height="360" rx="12" fill="#1f2430" stroke="#3b4252" stroke-width="2"/>
 <text x="80" y="560" font-size="18" fill="#e5e7eb" text-anchor="start" font-weight="700">APA102 LED strip</text>
-<text x="80" y="582" font-size="13" fill="#9aa3b2" text-anchor="start">4 LEDs, lamp 1 first</text>
+<text x="80" y="582" font-size="13" fill="#9aa3b2" text-anchor="start">5 LEDs: lamps 1 to 4, then heartbeat</text>
 <text x="80" y="604" font-size="13" fill="#9aa3b2" text-anchor="start">follow the arrow: data in</text>
 <rect x="90" y="660" width="36" height="36" rx="6" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
 <text x="108" y="684" font-size="15" fill="#0b0d12" text-anchor="middle" font-weight="700">1</text>

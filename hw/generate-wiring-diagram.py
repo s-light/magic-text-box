@@ -84,7 +84,7 @@ text(580, 343, "1 ON, 2 OFF", 13, DIM)
 # APA102 strip
 rect(60, 530, 260, 360)
 text(80, 560, "APA102 LED strip", 18, bold=True)
-text(80, 582, "4 LEDs, lamp 1 first", 13, DIM)
+text(80, 582, "5 LEDs: lamps 1 to 4, then heartbeat", 13, DIM)
 text(80, 604, "follow the arrow: data in", 13, DIM)
 for i in range(4):
     rect(90, 660 + 50 * i, 36, 36, "#facc15", "#fef08a", 6)

@@ -1,8 +1,8 @@
 # magical-text-box
 a magical mystical *box* that can be mainly interacted with via typing.
 
-The first puzzle, an RFID reader and the four lamps (APA102 LEDs) work on the
-board. Details: [handover.md](handover.md) (story, next steps) and
+The first puzzle, an RFID reader and the lights (APA102 LEDs) work on the board,
+whose SD card is read-only. Details: [handover.md](handover.md) (story, next steps) and
 [hardware.md](hardware.md) (parts, wiring).
 
 ## Play the first puzzle
@@ -14,10 +14,10 @@ Ctrl+D. Tests: `python3 -m unittest discover game`.
 
 ## Run it on the board
 
-    board/deploy.sh          # copy the game over and restart it
+    board/deploy.sh          # test, copy the game over and restart it
     board/reset-progress.sh  # forget solved puzzles and names
 
-Autostart is set up once, see [hardware.md](hardware.md).
+Autostart and the read-only card are set up once, see [hardware.md](hardware.md).
 
 ## License
 
@@ -44,4 +44,6 @@ are licensed under a<br/>
 </p>
 
 all software parts/files are licensed under [MIT](LICENSE).
+The libraries in `game/vendor/` are Adafruit's, see
+[game/vendor/README.md](game/vendor/README.md).
 <!-- license info end -->

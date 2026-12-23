@@ -3,6 +3,11 @@
 set -eu
 cd "$(dirname "$0")"
 
+if findmnt -no OPTIONS / | grep -qE '(^|,)ro(,|$)'; then
+    echo "the SD card is read-only: run board/readwrite.sh first" >&2
+    exit 1
+fi
+
 # German keyboard layout on the console
 sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="de"/' /etc/default/keyboard
 setupcon --save
@@ -10,8 +15,9 @@ setupcon --save
 # USB stick for the game progress; the board also starts without it
 stick=/mnt/mtb-progress
 mkdir -p "$stick"
-grep -q "^LABEL=mtb-progress " /etc/fstab ||
-    echo "LABEL=mtb-progress $stick ext4 nofail,noatime,x-systemd.device-timeout=5s 0 2" >>/etc/fstab
+# the board can take more than 5 s to see the stick at boot; replace an old line
+sed -i '/^LABEL=mtb-progress /d' /etc/fstab
+echo "LABEL=mtb-progress $stick ext4 nofail,noatime,x-systemd.device-timeout=30s 0 2" >>/etc/fstab
 
 # I2C for the RFID reader, SPI for the LEDs: switch both on (needs a reboot)
 env=/boot/armbianEnv.txt

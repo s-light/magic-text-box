@@ -63,7 +63,8 @@ LOCKED. FIND THE CODE.
 - Binary or Morse with stones, sticks or flashes of light. Ciphers whose key is a real object in the garden or forest. Measuring something outside (tree height, temperature) and typing the result as the code. Carrying a printed slip to another place in the school.
 - Still open: which direction is the heart of the project (command line, programming, mystery, out-of-the-box). Suggested test: write one short puzzle for each and see which one is most fun to build.
 
-**Draft of the first slip** (to test the voice, not final):
+**Draft of the first slip** (an early test of the voice; the texts now in the game
+are in `game/lang/de.toml`):
 
 ```
 FELDSTATION 7
@@ -155,23 +156,31 @@ See [hardware.md](hardware.md).
 
 Done: first puzzle (greet four Wesen in the right order), running on the board at
 boot, texts in `game/lang/de.toml`, saved progress, rustling sound, RFID reader
-with three test tags that each print their own text, the four lamps on APA102
-LEDs.
+with three test tags that each print their own text, APA102 LEDs (four lamps that
+fade, a fifth that breathes), read-only SD card. A restart takes about 24 s,
+which is fast enough.
 
-1. Amplifier behind the USB card (next).
+Next is the game logic:
+
+1. Puzzles 2 to 4 and the final entry that opens the lid. The text after the
+   first puzzle hints that the Wesen whispered something. The game has no
+   `open_box()` yet.
 2. **RFID artifacts:** decide what the objects do in the story, hide them in the
    building. The tags so far only print a placeholder text.
-3. Puzzles 2 to 4 and the final entry that opens the lid. The text after the
-   first puzzle hints that the Wesen whispered something.
-4. Order missing parts early (holidays): servo.
-5. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
-   text output and add printer codes for the style marks (`game/style.py`).
-6. Wire the lid servo.
-7. Make the system read-only.
-8. English texts (`en.toml`), the `sprache` / `language` command, and the
+3. Story frame: the game texts do not mention the researcher, the field station
+   or the logbook yet.
+4. English texts (`en.toml`), the `sprache` / `language` command, and the
    English-only puzzles.
-9. Play test with someone who does not know the solution. Before the real start,
-    run `board/reset-progress.sh`.
+5. Play test with someone who does not know the solution. Before the real start,
+   run `board/reset-progress.sh`.
+
+Hardware:
+
+6. Amplifier behind the USB card.
+7. Order missing parts early (holidays): servo. Then wire the lid servo.
+8. Printer, once it arrives: see [hardware.md](hardware.md). Then add the code
+   page and printer codes for the style marks (`game/style.py`). One line in the
+   `look` text gets longer than 56 columns while umlauts are printed as `ue`.
 
 ### RFID
 

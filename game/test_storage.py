@@ -25,6 +25,19 @@ class StorageTest(unittest.TestCase):
     def test_missing_stick_does_not_stop_the_game(self):
         storage.save("/nonexistent/progress.json", {"solved": True})
 
+    def test_stick_that_turns_up_later(self):
+        folder = os.path.join(os.path.dirname(self.path), "stick")
+        stick = storage.Stick(os.path.join(folder, "progress.json"))
+        restored = []
+        stick.poll(restored.append)
+        stick.save({"solved": True})  # no stick yet: nothing happens
+        os.mkdir(folder)
+        stick.poll(restored.append)
+        stick.poll(restored.append)
+        self.assertEqual(restored, [{}])
+        stick.save({"solved": True, "names": []})
+        self.assertTrue(storage.load(stick.path)["solved"])
+
 
 if __name__ == "__main__":
     unittest.main()

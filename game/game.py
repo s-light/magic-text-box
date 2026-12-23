@@ -41,6 +41,18 @@ class Game:
         if self.solved:
             self._lamps(True)
 
+    def restore(self, progress):
+        """Saved progress that arrives late, merged with what happened since."""
+        solved = progress.get("solved", False)
+        names = set(progress.get("names", []))
+        new = (self.solved and not solved) or bool(self.known_names - names)
+        self.solved = self.solved or solved
+        self.known_names |= names
+        if self.solved:
+            self._lamps(True)
+        if new:
+            self._save()
+
     def _save(self):
         self.save({"solved": self.solved, "names": sorted(self.known_names)})
 
@@ -112,6 +124,7 @@ class Game:
         name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
         key = "welcome_back" if name.casefold() in self.known_names else "welcome2"
         if key == "welcome2":
+            # short flash of the 4 lamps
             self.known_names.add(name.casefold())
             self._save()
         self.say(t(key).replace("{name}", name))
@@ -124,6 +137,7 @@ class Game:
         if self.solved:
             self.led(lamp, True)
             self.say(t("already_solved"))
+            # animation: blinzeln for all 4
         elif lamp != GREETING_ORDER[self.greeted]:
             self.greeted = 0
             self._lamps(False)
@@ -137,4 +151,5 @@ class Game:
             else:
                 self.solved = True
                 self._save()
+                self.sound("de_gold")
                 self.say(t("solved"))

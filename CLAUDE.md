@@ -18,9 +18,10 @@ fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
 Status (2026-12-23): the first puzzle runs on the board at boot, with saved
-progress and sound, and an RFID reader (PN532) reacts to three tags. The four
-lamps light on APA102 LEDs (and are still shown as text); there is no lid servo. Printer
-chosen but not yet received.
+progress and sound, and an RFID reader (PN532) reacts to three tags. APA102 LEDs:
+four lamps that fade (also shown as text) and a fifth that breathes. The board's
+SD card is read-only. There is no lid servo yet; the printer is chosen but not
+yet received.
 
 ## Privacy
 
@@ -53,8 +54,8 @@ from there into tracked files.
   `ssh magic-text-box`. The game is developed on the laptop and copied over.
   A microcontroller is added only if a special sensor or similar needs it; none is
   needed now.
-- The system is to run read-only so that power cuts do no harm (not set up
-  yet). Game progress goes on a separate USB stick. It is shared: what one player solves stays solved for
+- The system runs read-only so that power cuts do no harm. Game progress goes on
+  a separate USB stick. It is shared: what one player solves stays solved for
   everyone. Typed names are saved there too; the stick never goes into the repo.
 - Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
   RS-232. Which of the two to use is open.
@@ -64,17 +65,26 @@ from there into tracked files.
 
 - The RFID reader is hardware code (`rfid.py`, `pn532.py`); tags reach the game
   through `Game.tag(uid)`, never as typed text.
+- The LEDs are hardware code too (`lights.py`, `apa102.py`); the game only calls
+  `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied
+  unchanged into `game/vendor/`.
+- Saved progress may arrive after the game has started (`storage.Stick`,
+  `Game.restore`): the game does not wait for the stick.
 - Play on the laptop: `python3 game/main.py`. Tests:
   `python3 -m unittest discover game`.
 - The game lives in `game/`, the board setup in `board/`.
-- Board: `board/deploy.sh` copies the game over and restarts it.
-  `board/install.sh` (once, with sudo) makes it start at boot on `tty1`.
+- Board: `board/deploy.sh` runs the tests, copies the game over and restarts it,
+  unlocking the card for the copy. No password needed.
   `board/reset-progress.sh` makes the station forget puzzles and names.
+- `board/install.sh` (start at boot on `tty1`) and `board/readonly-root.sh` need
+  the sudo password, so the owner runs them. A changed
+  `board/magic-text-box.service` takes effect only through `install.sh`, after
+  `board/readwrite.sh`.
 - Keep the game logic (`game.py`) free of hardware code. It reaches the outside
   world only through small functions such as `say(text)`, `led(n, on)` and
   `open_box()`. Only `main.py` and the hardware functions differ between laptop
   and board.
-- Use plain Python with as few dependencies as possible.
+- Use plain Python with as few dependencies as possible (no `pip` on the board).
 - Keep all texts in one place (`game/lang/*.toml`, one file per language); the
   game logic contains no sentences. Style marks are listed at the top of the
   file and handled in `style.py`.

@@ -1,7 +1,8 @@
 # Hardware
 
-Work in progress. Status 2026-12-23: board, keyboard, USB stick, speaker and
-RFID reader and APA102 LEDs are in use; no amplifier, servo or printer yet.
+Work in progress. Status 2026-12-23: board, keyboard, USB stick, speaker, RFID
+reader and APA102 LEDs are in use, and the SD card is read-only; no amplifier,
+servo or printer yet.
 Prices, current figures and wiring are unverified unless stated
 otherwise.
 
@@ -9,7 +10,7 @@ otherwise.
 
 | Part                 | Choice                                                         | State                            |
 | -------------------- | -------------------------------------------------------------- | -------------------------------- |
-| Computer             | Banana Pi BPI-M2 Berry                                         | chosen, Armbian boots, SSH works |
+| Computer             | Banana Pi BPI-M2 Berry                                         | in use, SD card read-only        |
 | Printer              | CognitiveTPG A799                                              | chosen, not yet received         |
 | Input                | USB keyboard                                                   | ordinary keyboard for now        |
 | Storage for progress | Small USB stick (ext4)                                         | in use                           |
@@ -43,8 +44,8 @@ otherwise.
   115200 8N1. Works with a Raspberry Pi Debug Probe.
 - The M2 Berry itself works: the old vendor image (Ubuntu 16.04, kernel 3.10)
   boots to the login prompt.
-- Runs Linux and Python. The system is to be read-only so that power cuts do no
-  harm (not set up yet); game progress goes on the separate stick.
+- Runs Linux and Python. The SD card is read-only, so that power cuts do no harm
+  (see "Read-only SD card"); game progress goes on the separate stick.
 - Still open for this model: power connector and GPIO library.
 - Chosen over the PocketBeagle 2 because it is faster to set up (the
   PocketBeagle 2 needs extra wiring or a cape for a keyboard).
@@ -64,6 +65,7 @@ On a fresh SD card, once:
 4. Plug in the USB stick (see below).
 5. From the laptop: `board/deploy.sh`, then the autostart command below, then
    reboot the board.
+6. Once everything works: lock the card, see "Read-only SD card".
 
 Details:
 
@@ -71,8 +73,33 @@ Details:
 - Autostart, once: `ssh -t magic-text-box sudo magic-text-box/board/install.sh`.
   It runs the game on the first console (HDMI and USB keyboard) in place of the
   login prompt, and sets the German keyboard layout.
+- The game starts as soon as the file systems and the keyboard layout are ready,
+  about 11 s after the kernel starts. It does not wait for the network or the
+  stick. A restart takes about 24 s from LEDs off to LEDs on (measured).
 - Until the printer is there, the output is copied to the serial console (CON2,
   115200 8N1), so no screen is needed. Input stays on the USB keyboard.
+
+## Read-only SD card
+
+Set up on the board (2026-12-23). It locks the card, so that pulling the power
+cannot damage the system. The progress stick stays writable. Set up once:
+
+    ssh -t magic-text-box sudo magic-text-box/board/readonly-root.sh
+    ssh -t magic-text-box sudo reboot
+
+- `/` gets `ro` in `/etc/fstab`; `/var/log` and `/var/tmp` are in RAM; Armbian's
+  RAM log and the timers that write to the card are off.
+- `board/deploy.sh` unlocks the card for the copy and locks it again.
+- Unlocking and locking need no password: `readonly-root.sh` adds a `sudo` rule
+  for exactly these two `mount` commands.
+- For other changes on the board: `board/readwrite.sh`, then `board/readonly.sh`
+  (or reboot). This includes `board/install.sh` and installing packages.
+- The board's clock is not saved any more. Without a network it may be wrong
+  after a power cut; the game does not use it.
+- Undo: `board/readwrite.sh`, copy `/etc/fstab.bak-before-ro` back, reboot. The
+  switched-off services stay off.
+- `systemd-networkd-persistent-storage` shows as failed on the locked card. The
+  network works without it.
 
 ## USB stick for progress
 
@@ -80,12 +107,17 @@ Details:
   `board/install.sh`).
 - `progress.json` holds the solved puzzles and the names players typed. Both
   apply to everyone. `board/reset-progress.sh` deletes it (from the laptop).
+- The board can take more than 5 s to see the stick, so `install.sh` waits up to
+  30 s for it, in the background. A stick plugged in later is not mounted:
+  reboot.
 
 ## Audio
 
 - Cheap C-Media USB headphone card (ALSA name `Set`), one 8 Ohm speaker on tip
   and sleeve. Quiet, but enough for small effects.
 - Sounds are WAV files in `game/sounds/`; replace them with own recordings.
+- The game sets the card's volume (`VOLUME` in `game/main.py`) before each sound,
+  because the card may not be there yet when the game starts.
 - Next for sound, not wired yet: keep the USB card and put a PAM8406 amplifier (5 V, with volume knob)
   behind it. Speaker only between the + and - of one channel, neither to GND.
   <https://www.tinytronics.nl/en/audio/amplifiers/2x6w-stereo-audio-amplifier-mini-5v-pam8406-volume-control>
@@ -138,18 +170,21 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - Fallback without fine soldering: 74HCT125 in DIL (on hand), supplied with 5 V.
 - Feed the LEDs from the 5 V supply, not through the board. Up to 60 mA per LED
   at full white (30 LEDs: up to 1.8 A).
-- The game has four lamps, so four LEDs are enough to start.
+- The game uses five LEDs: four lamps and the breathing one.
 - SPI is set up by `board/install.sh`, followed by a reboot: it enables the
   `spi-spidev0` overlay and lets the `spi` group write to `/dev/spidev0.0`.
   That overlay limits the clock to 1 MHz, which is plenty.
 - The `spi-spidev0` overlay sets no pins, so on its own nothing reaches the
   header. `board/install.sh` therefore also installs `board/spi0-pins.dts`.
-- Software: `game/apa102.py` writes the four lamps to the SPI device named in
-  `MTB_LEDS` (set in `board/magic-text-box.service`), lamp 1 first on the strip;
-  colour and brightness are at the top of the file. The text lamps are still
-  shown.
+- Software: `game/lights.py` draws on the SPI device named in `MTB_LEDS` (set in
+  `board/magic-text-box.service`) with Adafruit's CircuitPython animation
+  library (`game/vendor/`). LEDs 1 to 4 are the lamps and fade; LED 5 breathes
+  to show that the box is alive. The game switches all of them off when it is
+  stopped, so also before a shutdown or reboot. Colours and times are at the top of the file,
+  brightness in `game/apa102.py`. The text lamps are still shown.
 - To set up: `board/deploy.sh`, then
-  `ssh -t magic-text-box sudo magic-text-box/board/install.sh`, then reboot.
+  `ssh -t magic-text-box sudo magic-text-box/board/install.sh`, then reboot (on a
+  locked card, run `board/readwrite.sh` on the board first).
 
 ## Lid
 
@@ -282,7 +317,7 @@ straight versus null-modem cable.
 - [ ] Amplifier
 - [x] APA102 LEDs
 - [ ] Lid servo
-- [ ] Make the system read-only
+- [x] Make the system read-only
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted
 - [ ] Decide where paper rolls are changed in the housing
 - [ ] Later: clone the git repo onto the board, as a reference

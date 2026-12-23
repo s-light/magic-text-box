@@ -5,6 +5,27 @@ import os
 import sys
 
 
+class Stick:
+    """Progress on a stick that may turn up after the game has started."""
+
+    def __init__(self, path):
+        self.path = path
+        self.loaded = False
+
+    def poll(self, restore):
+        """Hands the saved progress to restore(), once the stick is there."""
+        folder = os.path.dirname(self.path) or "."
+        # without the stick, its folder is root's and cannot be written
+        if not self.loaded and os.access(folder, os.W_OK):
+            self.loaded = True
+            restore(load(self.path))
+
+    def save(self, progress):
+        # never before loading: that would overwrite what is on the stick
+        if self.loaded:
+            save(self.path, progress)
+
+
 def load(path):
     """The saved progress, or {} if there is none or it cannot be read."""
     try:

@@ -1,0 +1,39 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import lights
+
+
+class LightsTest(unittest.TestCase):
+    def test_lamp_fades_in_and_the_fifth_led_breathes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "spi"
+            path.touch()
+            strip = lights.Lights(str(path))
+            strip.lamp(1, True)
+            strip.step()
+            first = strip.level[0]
+            for _ in range(30):
+                strip.step()
+            self.assertTrue(0 < first < 1)
+            self.assertEqual(strip.level, [1.0, 0.0, 0.0, 0.0])
+            data = path.read_bytes()
+            red, green, blue = lights.LAMP_COLOR
+            self.assertEqual(data[5:8], bytes((blue, green, red)))
+            self.assertNotEqual(data[21:24], bytes(3))  # LED 5
+
+    def test_off_leaves_every_led_dark(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "spi"
+            path.touch()
+            strip = lights.Lights(str(path))
+            strip.lamp(1, True)
+            strip.start()
+            strip.off()
+            colors = path.read_bytes()[4:24]
+            self.assertEqual([colors[i + 1 : i + 4] for i in range(0, 20, 4)], [bytes(3)] * 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

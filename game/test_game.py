@@ -7,6 +7,17 @@ from texts import TEXT, t
 LINE_LENGTH = 56  # A799, compressed font on 80 mm paper
 
 
+class RestoreTest(unittest.TestCase):
+    def test_late_progress_is_merged(self):
+        saved, lit = [], {}
+        game = Game(lambda text: None, lit.__setitem__, save=saved.append)
+        game.known_names.add("new")
+        game.restore({"solved": True, "names": ["old"]})
+        self.assertTrue(game.solved)
+        self.assertTrue(all(lit.values()) and len(lit) == 4)
+        self.assertEqual(saved, [{"solved": True, "names": ["new", "old"]}])
+
+
 class GameTest(unittest.TestCase):
     def setUp(self):
         self.said = []

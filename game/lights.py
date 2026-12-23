@@ -1,0 +1,96 @@
+"""The lights on the APA102 strip (hardware code), drawn in the background.
+
+LEDs 1 to 4 are the lamps and fade in and out. LED 5 breathes: the box is alive.
+Effects come from Adafruit's CircuitPython animation library (vendor/).
+"""
+
+import os
+import sys
+import threading
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).parent / "vendor"))
+
+from adafruit_led_animation.animation.pulse import Pulse  # noqa: E402
+from adafruit_led_animation.helper import PixelSubset  # noqa: E402
+from adafruit_pixelbuf import PixelBuf  # noqa: E402
+
+import apa102  # noqa: E402
+
+LAMP_COLOR = (255, 140, 20)  # warm yellow: red, green, blue
+HEART_COLOR = (20, 200, 160)  # sea green
+HEART_SECONDS = 5  # one breath
+FADE_SECONDS = 0.6  # a lamp going on or off
+FRAME_SECONDS = 0.03
+LAMPS = 4
+
+
+class Pixels(PixelBuf):
+    """A strip on a device such as /dev/spidev0.0."""
+
+    def __init__(self, path, size):
+        super().__init__(size, byteorder="RGB")
+        self.path = path
+        self.failing = False
+
+    def _transmit(self, buffer):
+        colors = [buffer[i : i + 3] for i in range(0, len(buffer), 3)]
+        try:
+            fd = os.open(self.path, os.O_WRONLY)
+            try:
+                os.write(fd, apa102.frame(colors))
+            finally:
+                os.close(fd)
+            self.failing = False
+        except OSError as error:  # the game must go on without the lights
+            if not self.failing:  # once, not at every frame
+                print(f"LEDs: {error}", file=sys.stderr)
+                self.failing = True
+
+
+class Lights:
+    def __init__(self, path):
+        self.pixels = Pixels(path, LAMPS + 1)
+        self.heart = Pulse(
+            PixelSubset(self.pixels, LAMPS, LAMPS + 1),
+            speed=FRAME_SECONDS,
+            color=HEART_COLOR,
+            period=HEART_SECONDS,
+            min_intensity=0.05,
+        )
+        self.target = [0.0] * LAMPS
+        self.level = [0.0] * LAMPS
+        self.stopping = threading.Event()
+        self.thread = None
+
+    def lamp(self, n, on):
+        """Lamp 1 is the first LED of the strip."""
+        self.target[n - 1] = 1.0 if on else 0.0
+
+    def step(self):
+        """Draw one frame."""
+        change = FRAME_SECONDS / FADE_SECONDS
+        for i, target in enumerate(self.target):
+            level = self.level[i]
+            level += max(-change, min(change, target - level))
+            self.level[i] = level
+            self.pixels[i] = tuple(int(part * level) for part in LAMP_COLOR)
+        self.heart.animate(show=False)
+        self.pixels.show()
+
+    def start(self):
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def off(self):
+        """Stop drawing and switch every LED off."""
+        self.stopping.set()
+        if self.thread:
+            self.thread.join()  # or it would draw over the dark strip
+        self.pixels.fill(0)
+        self.pixels.show()
+
+    def _run(self):
+        while not self.stopping.is_set():
+            self.step()
+            self.stopping.wait(FRAME_SECONDS)

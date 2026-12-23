@@ -2,19 +2,23 @@
 
 If MTB_PRINTER names the printer's device, the slips are printed there.
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
-there too. If MTB_PROGRESS names a file, progress is saved in it.
-Sounds are played with aplay, on the device named in MTB_AUDIO if set.
+there too. If MTB_PROGRESS names a file, progress is saved in it, once its folder can be
+written: the game does not wait for the USB stick.
+Sounds are played with aplay, on the device named in MTB_AUDIO if set; a
+device with CARD=... gets its volume set first.
 If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
 If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
 import os
 import select
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
-import apa102
+import lights
 import rfid
 import storage
 import style
@@ -25,6 +29,8 @@ IDLE_SECONDS = 10 * 60  # then the station forgets the visitor
 lamps = {n: False for n in LAMPS}
 lamps_touched = False
 strip = None  # the real LEDs, if there are any
+POLL_SECONDS = 1  # how often to look for the stick
+VOLUME = "70%"  # of the sound card
 
 
 def send(variable, data):
@@ -61,12 +67,8 @@ def led(n, on):
     global lamps_touched
     lamps[n] = on
     lamps_touched = True
-    light()
-
-
-def light():
     if strip:
-        strip.show(list(lamps.values()))
+        strip.lamp(n, on)
 
 
 def show_lamps():
@@ -78,24 +80,39 @@ def sound(name):
     device = os.environ.get("MTB_AUDIO")
     command = ["aplay", "-q"] + (["-D", device] if device else [])
     try:
+        # here and not at boot: the USB card may turn up after the game
+        if device and "CARD=" in device:
+            card = device.split("CARD=")[1].split(",")[0]
+            subprocess.run(
+                ["amixer", "-q", "-c", card, "sset", "PCM", VOLUME],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=2,
+            )
         subprocess.Popen(
             command + [Path(__file__).parent / "sounds" / f"{name}.wav"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-    except OSError:
-        pass  # no aplay: the game is silent
+    except (OSError, subprocess.TimeoutExpired):
+        pass  # no aplay or amixer: the game goes on
 
 
-def wait_for_input(timeout, reader):
+def wait_for_input(timeout, reader, tick):
     """("line", text) from the keyboard, ("tag", uid) from the RFID reader, or
-    None if nothing came within the timeout."""
+    None if nothing came within the timeout. tick() is called while waiting."""
     print("> ", end="", flush=True)
     sources = [sys.stdin] + ([reader] if reader else [])
-    ready = select.select(sources, [], [], timeout)[0]
-    if not ready:
-        return None
+    end = None if timeout is None else time.monotonic() + timeout
+    while True:
+        ready = select.select(sources, [], [], POLL_SECONDS)[0]
+        tick()
+        if ready:
+            break
+        if end is not None and time.monotonic() >= end:
+            return None
     if reader in ready:
         print()  # leave the prompt line
         return "tag", reader.get()
@@ -105,25 +122,35 @@ def wait_for_input(timeout, reader):
     return "line", line.rstrip("\n")
 
 
+def stop(signum, frame):
+    """Shutdown, reboot and restart end the game this way."""
+    sys.exit(0)
+
+
 def main():
     global lamps_touched, strip
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, stop)
     device = os.environ.get("MTB_LEDS")
     if device:
-        strip = apa102.Strip(device)
-        light()  # the LEDs keep their last state over a restart
+        strip = lights.Lights(device)
+        strip.start()
     path = os.environ.get("MTB_PROGRESS")
     if path:
-        save = lambda progress: storage.save(path, progress)
-        game = Game(say, led, storage.load(path), save, sound)
+        stick = storage.Stick(path)
+        game = Game(say, led, save=stick.save, sound=sound)
+        tick = lambda: stick.poll(game.restore)
     else:
         game = Game(say, led, sound=sound)
+        tick = lambda: None
+    tick()  # already there: the welcome knows about earlier visitors
     bus = os.environ.get("MTB_RFID")
     reader = rfid.Reader(int(bus)) if bus else None
     game.start()
     try:
         while True:
             # only a station that was used has something to forget
-            event = wait_for_input(IDLE_SECONDS if game.used else None, reader)
+            event = wait_for_input(IDLE_SECONDS if game.used else None, reader, tick)
             if event is None:
                 game.reset()
                 lamps_touched = False
@@ -140,6 +167,9 @@ def main():
                 lamps_touched = False
     except (EOFError, KeyboardInterrupt):
         print()
+    finally:
+        if strip:
+            strip.off()
 
 
 if __name__ == "__main__":

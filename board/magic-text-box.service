@@ -1,17 +1,19 @@
 [Unit]
 Description=Magic text box game on the first console
-After=systemd-user-sessions.service console-setup.service plymouth-quit-wait.service
+# as early as possible: only the file systems, the devices and the keyboard
+# layout; no waiting for the network, the USB stick or the rest of the system
+DefaultDependencies=no
+After=local-fs.target systemd-udev-trigger.service console-setup.service
+# without the default dependencies: still stop cleanly at shutdown (LEDs off)
+Conflicts=shutdown.target
+Before=shutdown.target
 Conflicts=getty@tty1.service
 After=getty@tty1.service
-# read the progress only after the stick is mounted, if it is there
-After=mnt-mtb\x2dprogress.mount
 # keep restarting, however often a player ends the game
 StartLimitIntervalSec=0
 
 [Service]
 User=mtb
-# volume of the USB audio card; '-': the game starts without the card too
-ExecStartPre=-/usr/bin/amixer -q -c Set sset PCM 70%%
 # may write to the serial port while it shows the login prompt,
 # use the I2C bus of the RFID reader and the SPI bus of the LEDs
 SupplementaryGroups=tty i2c spi
