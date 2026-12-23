@@ -13,8 +13,8 @@ User=mtb
 # volume of the USB audio card; '-': the game starts without the card too
 ExecStartPre=-/usr/bin/amixer -q -c Set sset PCM 70%%
 # may write to the serial port while it shows the login prompt,
-# and use the I2C bus of the RFID reader
-SupplementaryGroups=tty i2c
+# use the I2C bus of the RFID reader and the SPI bus of the LEDs
+SupplementaryGroups=tty i2c spi
 WorkingDirectory=/home/mtb/magic-text-box
 ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/game/main.py
 Restart=always
@@ -26,6 +26,8 @@ Environment=MTB_COPY_TO=/dev/ttyS0
 Environment=MTB_AUDIO=plughw:CARD=Set
 # I2C bus of the RFID reader (/dev/i2c-2)
 Environment=MTB_RFID=2
+# APA102 LEDs on SPI
+Environment=MTB_LEDS=/dev/spidev0.0
 # solved puzzles and known names, on the USB stick
 Environment=MTB_PROGRESS=/mnt/mtb-progress/progress.json
 StandardInput=tty

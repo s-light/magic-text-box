@@ -18,8 +18,8 @@ fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
 Status (2026-12-23): the first puzzle runs on the board at boot, with saved
-progress and sound, and an RFID reader (PN532) reacts to three tags. Lamps are
-only shown as text (no LEDs wired yet), and there is no lid servo. Printer
+progress and sound, and an RFID reader (PN532) reacts to three tags. The four
+lamps light on APA102 LEDs (and are still shown as text); there is no lid servo. Printer
 chosen but not yet received.
 
 ## Privacy
@@ -98,5 +98,4 @@ printer guide before relying on them.
 
 ## Next step
 
-Wire the APA102 LEDs through the 74AHCT125 (`hardware.md`, "Lights"), then make
-`led(n, on)` light them. After that: `handover.md`, section 5.
+See `handover.md`, section 5.

@@ -1,0 +1,17 @@
+// Routes SPI0 to the 40-pin header (pin 19 MOSI, 21 MISO, 23 SCLK, 24 CS0).
+// The spi-spidev0 overlay switches the controller on but sets no pins.
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "allwinner,sun8i-r40";
+
+	fragment@0 {
+		target = <&spi0>;
+
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi0_pc_pins>, <&spi0_cs0_pc_pin>;
+		};
+	};
+};

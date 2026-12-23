@@ -155,23 +155,22 @@ See [hardware.md](hardware.md).
 
 Done: first puzzle (greet four Wesen in the right order), running on the board at
 boot, texts in `game/lang/de.toml`, saved progress, rustling sound, RFID reader
-with three test tags that each print their own text.
+with three test tags that each print their own text, the four lamps on APA102
+LEDs.
 
-1. **APA102 LEDs** (next): wire them through the level shifter, see
-   [hardware.md](hardware.md), then make `led(n, on)` light them.
-2. Amplifier behind the USB card.
-3. **RFID artifacts:** decide what the objects do in the story, hide them in the
+1. Amplifier behind the USB card (next).
+2. **RFID artifacts:** decide what the objects do in the story, hide them in the
    building. The tags so far only print a placeholder text.
-4. Puzzles 2 to 4 and the final entry that opens the lid. The text after the
+3. Puzzles 2 to 4 and the final entry that opens the lid. The text after the
    first puzzle hints that the Wesen whispered something.
-5. Order missing parts early (holidays): level shifter, LEDs, servo.
-6. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
+4. Order missing parts early (holidays): servo.
+5. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
    text output and add printer codes for the style marks (`game/style.py`).
-7. Wire the lid servo.
-8. Make the system read-only.
-9. English texts (`en.toml`), the `sprache` / `language` command, and the
+6. Wire the lid servo.
+7. Make the system read-only.
+8. English texts (`en.toml`), the `sprache` / `language` command, and the
    English-only puzzles.
-10. Play test with someone who does not know the solution. Before the real start,
+9. Play test with someone who does not know the solution. Before the real start,
     run `board/reset-progress.sh`.
 
 ### RFID

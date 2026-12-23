@@ -1,9 +1,10 @@
-"""Terminal version: the slips and the lamps are shown as text.
+"""The game in a terminal: the slips and the lamps are shown as text.
 
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
 there too. If MTB_PROGRESS names a file, progress is saved in it.
 Sounds are played with aplay, on the device named in MTB_AUDIO if set.
 If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
+If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
 import os
@@ -12,6 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import apa102
 import rfid
 import storage
 import style
@@ -21,6 +23,7 @@ IDLE_SECONDS = 10 * 60  # then the station forgets the visitor
 
 lamps = {n: False for n in LAMPS}
 lamps_touched = False
+strip = None  # the real LEDs, if there are any
 
 
 def copy(text):
@@ -51,6 +54,12 @@ def led(n, on):
     global lamps_touched
     lamps[n] = on
     lamps_touched = True
+    light()
+
+
+def light():
+    if strip:
+        strip.show(list(lamps.values()))
 
 
 def show_lamps():
@@ -90,7 +99,11 @@ def wait_for_input(timeout, reader):
 
 
 def main():
-    global lamps_touched
+    global lamps_touched, strip
+    device = os.environ.get("MTB_LEDS")
+    if device:
+        strip = apa102.Strip(device)
+        light()  # the LEDs keep their last state over a restart
     path = os.environ.get("MTB_PROGRESS")
     if path:
         save = lambda progress: storage.save(path, progress)

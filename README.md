@@ -1,8 +1,8 @@
 # magical-text-box
 a magical mystical *box* that can be mainly interacted with via typing.
 
-The first puzzle and an RFID reader work on the board. Lamps are still shown as
-text. Details: [handover.md](handover.md) (story, next steps) and
+The first puzzle, an RFID reader and the four lamps (APA102 LEDs) work on the
+board. Details: [handover.md](handover.md) (story, next steps) and
 [hardware.md](hardware.md) (parts, wiring).
 
 ## Play the first puzzle

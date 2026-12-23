@@ -13,6 +13,20 @@ mkdir -p "$stick"
 grep -q "^LABEL=mtb-progress " /etc/fstab ||
     echo "LABEL=mtb-progress $stick ext4 nofail,noatime,x-systemd.device-timeout=5s 0 2" >>/etc/fstab
 
+# SPI for the LEDs: switch it on and route it to the header (needs a reboot)
+env=/boot/armbianEnv.txt
+grep -q "^overlays=.*spi-spidev0" "$env" || sed -i 's/^overlays=.*/& spi-spidev0/' "$env"
+mkdir -p /boot/overlay-user
+dtc -q -@ -I dts -O dtb -o /boot/overlay-user/spi0-pins.dtbo spi0-pins.dts
+grep -q "^user_overlays=.*spi0-pins" "$env" ||
+    { grep -q "^user_overlays=" "$env" && sed -i 's/^user_overlays=.*/& spi0-pins/' "$env"; } ||
+    echo "user_overlays=spi0-pins" >>"$env"
+
+# SPI belongs to root alone; let the spi group write to it
+echo 'SUBSYSTEM=="spidev", GROUP="spi", MODE="0660"' >/etc/udev/rules.d/60-spidev.rules
+udevadm control --reload
+udevadm trigger --subsystem-match=spidev --settle
+
 install -m 644 magic-text-box.service /etc/systemd/system/
 systemctl daemon-reload
 # a new ext4 file system belongs to root; hand it to the game's user
