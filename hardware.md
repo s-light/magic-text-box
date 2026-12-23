@@ -1,8 +1,9 @@
 # Hardware
 
-Work in progress. Status 2026-12-22: board, keyboard, USB stick and speaker are
-in use; no LEDs, servo or printer yet. Prices, current
-figures and wiring are unverified unless stated otherwise.
+Work in progress. Status 2026-12-23: board, keyboard, USB stick, speaker and
+RFID reader are in use; no LEDs, amplifier, servo or printer yet. Next: the
+APA102 LEDs. Prices, current figures and wiring are unverified unless stated
+otherwise.
 
 ## Overview
 
@@ -13,8 +14,8 @@ figures and wiring are unverified unless stated otherwise.
 | Input                | USB keyboard                                                   | ordinary keyboard for now        |
 | Storage for progress | Small USB stick (ext4)                                         | in use                           |
 | Audio                | USB headphone card and 8 Ohm speaker                           | in use                           |
-| RFID reader          | PN532 module on I2C                                            | wired, answers on I2C            |
-| Lights               | A few LEDs, maybe APA102                                       | idea                             |
+| RFID reader          | PN532 module on I2C                                            | in use                           |
+| Lights               | APA102 LEDs behind a 74AHCT125 level shifter                   | next to wire                     |
 | Lid                  | Servo                                                          |                                  |
 | Power                | Printer's 24 V supply plus a separate 5 V supply of about 30 W | leaning this way                 |
 
@@ -72,7 +73,7 @@ figures and wiring are unverified unless stated otherwise.
 - Cheap C-Media USB headphone card (ALSA name `Set`), one 8 Ohm speaker on tip
   and sleeve. Quiet, but enough for small effects.
 - Sounds are WAV files in `game/sounds/`; replace them with own recordings.
-- Planned: keep the USB card and put a PAM8406 amplifier (5 V, with volume knob)
+- Next for sound, not wired yet: keep the USB card and put a PAM8406 amplifier (5 V, with volume knob)
   behind it. Speaker only between the + and - of one channel, neither to GND.
   <https://www.tinytronics.nl/en/audio/amplifiers/2x6w-stereo-audio-amplifier-mini-5v-pam8406-volume-control>
 - The onboard jack is not used: its codec is disabled in the current image's
@@ -95,12 +96,36 @@ figures and wiring are unverified unless stated otherwise.
   converter (24 V to 5 V, at least 3 A) with a fuse of about 1 A in that branch.
   This needs a supply with enough spare power (90 W or more for both).
 
-## Lights and lid
+## Lights: APA102 (next step)
 
-- APA102: up to 60 mA per LED at full white (30 LEDs: up to 1.8 A). Shift data
-  and clock from 3.3 V to 5 V with a 74AHCT125.
-- Plain LEDs need series resistors.
-- One servo opens the lid.
+Not wired or tried yet. Switch the board off and unplug it first.
+
+| From                                  | 74AHCT125 pin | To                 |
+| ------------------------------------- | ------------- | ------------------ |
+| Header pin 19 (MOSI, PC0, SPI0)       | 2 (1A)        |                    |
+|                                       | 3 (1Y)        | DI of first LED    |
+| Header pin 23 (SCLK, PC2, SPI0)       | 5 (2A)        |                    |
+|                                       | 6 (2Y)        | CI of first LED    |
+| GND                                   | 1 and 4 (OE)  |                    |
+| GND: header pin 25, 5 V supply, strip | 7             | all joined         |
+| 5 V supply                            | 14            | 5 V of the strip   |
+
+- Check the pin numbers against the 74AHCT125 datasheet. Put 100 nF between
+  pins 14 and 7. Tie the unused inputs (9, 10, 12, 13) to GND.
+- Feed the LEDs from the 5 V supply, not through the board. Up to 60 mA per LED
+  at full white (30 LEDs: up to 1.8 A).
+- The game has four lamps, so four LEDs are enough to start.
+- Enable SPI once: add `spi-spidev0` to the `overlays=` line in
+  `/boot/armbianEnv.txt` (then `overlays=i2c2 spi-spidev0`) and reboot.
+  `/dev/spidev0.0` should appear (expected, not tried). The overlay limits the
+  clock to 1 MHz, which is plenty.
+- Software: `led(n, on)` in `game/main.py` only shows text so far. Writing to
+  `/dev/spidev0.0` needs no extra library. The service will need `spi` added to
+  `SupplementaryGroups`.
+
+## Lid
+
+- One servo opens the lid. See "No hardware PWM" under Computer.
 
 ## RFID reader: PN532 on I2C
 
@@ -221,10 +246,13 @@ straight versus null-modem cable.
 - [x] Pick the board and boot it once
 - [x] USB stick
 - [ ] SD card and power supply for the final build
-- [ ] RFID reader and tags (reader works, no tags placed yet)
-- [ ] LEDs and lid servo
+- [x] RFID reader, three test tags
+- [ ] Hide the artifacts and give the tags a purpose
+- [ ] Amplifier
+- [ ] APA102 LEDs
+- [ ] Lid servo
 - [ ] Make the system read-only
-- [ ] 74AHCT125, if APA102 are used
+- [ ] 74AHCT125
 - [ ] USB-to-RS232 adapter, if a serial fallback is wanted
 - [ ] Decide where paper rolls are changed in the housing
 - [ ] Later: clone the git repo onto the board, as a reference

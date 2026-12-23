@@ -17,9 +17,10 @@ and its logbook. The box is the station, the printer is the logbook. Friendly
 fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
-Status (2026-12-22): the first puzzle runs on the board at boot, with saved
-progress and sound. Lamps are only shown as text (no LEDs wired), and there is no
-lid servo yet. Printer chosen but not yet received.
+Status (2026-12-23): the first puzzle runs on the board at boot, with saved
+progress and sound, and an RFID reader (PN532) reacts to three tags. Lamps are
+only shown as text (no LEDs wired yet), and there is no lid servo. Printer
+chosen but not yet received.
 
 ## Privacy
 
@@ -61,6 +62,8 @@ from there into tracked files.
 
 ## Code structure
 
+- The RFID reader is hardware code (`rfid.py`, `pn532.py`); tags reach the game
+  through `Game.tag(uid)`, never as typed text.
 - Play on the laptop: `python3 game/main.py`. Tests:
   `python3 -m unittest discover game`.
 - The game lives in `game/`, the board setup in `board/`.
@@ -95,4 +98,5 @@ printer guide before relying on them.
 
 ## Next step
 
-RFID artifacts and the second puzzle: see `handover.md`, section 5.
+Wire the APA102 LEDs through the 74AHCT125 (`hardware.md`, "Lights"), then make
+`led(n, on)` light them. After that: `handover.md`, section 5.

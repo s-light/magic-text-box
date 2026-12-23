@@ -1,6 +1,6 @@
 # Handover: Screen-free Mystery Console
 
-Status as of 2026-12-22. Story and audience added the same day. Written for moving the project into a repository and continuing with Claude CLI.
+Status as of 2026-12-23. Story and audience added 2026-12-22. Written for moving the project into a repository and continuing with Claude CLI.
 
 ## 1. Goal
 
@@ -120,7 +120,7 @@ Keep the game logic free of hardware code. Everything the game does to the outsi
 - Use plain Python in the game, with as few dependencies as possible.
 - The text output is a separate function so it can be swapped later (printer to glow writer, see section 7).
 
-Starter code:
+Starter idea (the real code is in `game/` and has grown since):
 
 ```python
 # game.py - no hardware code in here
@@ -154,29 +154,33 @@ See [hardware.md](hardware.md).
 ## 5. Open items and next steps
 
 Done: first puzzle (greet four Wesen in the right order), running on the board at
-boot, texts in `game/lang/de.toml`, saved progress, rustling sound.
+boot, texts in `game/lang/de.toml`, saved progress, rustling sound, RFID reader
+with three test tags that each print their own text.
 
-1. **RFID artifacts** (next): things hidden in the building that pupils bring to
-   the station. The reader works and the game notices tags, but no tag has a
-   meaning yet.
-2. Puzzles 2 to 4 and the final entry that opens the lid. Logbook page 2 ends
-   with "the next page is still missing".
-3. Order parts early (holidays): RFID reader and tags, LEDs, level shifter,
-   servo, maybe an amplifier.
-4. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
+1. **APA102 LEDs** (next): wire them through the level shifter, see
+   [hardware.md](hardware.md), then make `led(n, on)` light them.
+2. Amplifier behind the USB card.
+3. **RFID artifacts:** decide what the objects do in the story, hide them in the
+   building. The tags so far only print a placeholder text.
+4. Puzzles 2 to 4 and the final entry that opens the lid. The text after the
+   first puzzle hints that the Wesen whispered something.
+5. Order missing parts early (holidays): level shifter, LEDs, servo.
+6. Printer, once it arrives: see [hardware.md](hardware.md). Then replace the
    text output and add printer codes for the style marks (`game/style.py`).
-5. Wire LEDs and lid servo.
-6. Make the system read-only.
-7. English texts (`en.toml`), the `sprache` / `language` command, and the
+7. Wire the lid servo.
+8. Make the system read-only.
+9. English texts (`en.toml`), the `sprache` / `language` command, and the
    English-only puzzles.
-8. Play test with someone who does not know the solution. Before the real start,
-   run `board/reset-progress.sh`.
+10. Play test with someone who does not know the solution. Before the real start,
+    run `board/reset-progress.sh`.
 
 ### RFID
 
 - PN532 module on I2C, see [hardware.md](hardware.md).
 - A tag is its own kind of input (`Game.tag`), never typed text, so it cannot be
   taken as a name.
+- Tag numbers and their texts: `TAGS` in `game/game.py`. A new tag's number is
+  shown on the serial console as `[tag ...]`.
 - Tags could later also identify players, instead of typed names.
 
 ## 6. Open questions to the owner
@@ -195,5 +199,6 @@ concept write down at: https://github.com/s-light/magic-glow-printer
 ## 8. Caveats
 
 - Prices and stock were seen in web search results and may have changed. Delivery times over the holidays are unconfirmed.
-- Pin tables and wiring above come from general knowledge of the MAX3232 and must be checked against the datasheet and the printer guide.
-- The Eckstein item showed "not available in your delivery country" when checked.
+- Pin tables and wiring in [hardware.md](hardware.md) come partly from general
+  knowledge and must be checked against datasheets and the printer guide.
+- The MAX3232 converter at Eckstein showed "not available in your delivery country" when checked.
