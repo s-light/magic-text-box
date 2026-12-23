@@ -13,9 +13,16 @@ mkdir -p "$stick"
 grep -q "^LABEL=mtb-progress " /etc/fstab ||
     echo "LABEL=mtb-progress $stick ext4 nofail,noatime,x-systemd.device-timeout=5s 0 2" >>/etc/fstab
 
-# SPI for the LEDs: switch it on and route it to the header (needs a reboot)
+# I2C for the RFID reader, SPI for the LEDs: switch both on (needs a reboot)
 env=/boot/armbianEnv.txt
-grep -q "^overlays=.*spi-spidev0" "$env" || sed -i 's/^overlays=.*/& spi-spidev0/' "$env"
+[ -z "$(tail -c 1 "$env")" ] || echo >>"$env" # end the last line
+grep -q "^overlays=" "$env" || echo "overlays=" >>"$env"
+for name in i2c2 spi-spidev0; do
+    grep -Eq "^overlays=(.* )?$name( |$)" "$env" ||
+        sed -i "s/^overlays=.*/& $name/" "$env"
+done
+sed -i 's/^overlays= */overlays=/' "$env"
+# the SPI overlay sets no pins: route it to the header
 mkdir -p /boot/overlay-user
 dtc -q -@ -I dts -O dtb -o /boot/overlay-user/spi0-pins.dtbo spi0-pins.dts
 grep -q "^user_overlays=.*spi0-pins" "$env" ||

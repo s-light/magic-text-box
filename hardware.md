@@ -54,6 +54,19 @@ otherwise.
 
 ## Game on the board
 
+On a fresh SD card, once:
+
+1. In Armbian's first-login setup, create the user `mtb` (the service, the
+   scripts and the paths expect this name).
+2. On the laptop, make `ssh magic-text-box` log in as `mtb`.
+3. On the board, with a network connection, install the packages:
+   `sudo apt install python3 rsync alsa-utils device-tree-compiler console-setup i2c-tools`
+4. Plug in the USB stick (see below).
+5. From the laptop: `board/deploy.sh`, then the autostart command below, then
+   reboot the board.
+
+Details:
+
 - Copy and restart: `board/deploy.sh` (from the laptop).
 - Autostart, once: `ssh -t magic-text-box sudo magic-text-box/board/install.sh`.
   It runs the game on the first console (HDMI and USB keyboard) in place of the
@@ -171,11 +184,7 @@ BPI-M2 Berry, 40-pin header                          PN532 module
 - IRQ and RSTO stay unconnected.
 - I2C address 0x24.
 
-Enable the bus once (then reboot):
-
-```
-echo overlays=i2c2 | sudo tee -a /boot/armbianEnv.txt
-```
+`board/install.sh` enables the bus (overlay `i2c2`); reboot after its first run.
 
 Check with the reader connected (package `i2c-tools`); `24` should show up:
 
