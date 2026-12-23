@@ -12,6 +12,7 @@
 #   ^^tall^^   
 #   ##white on black##
 # {name} is replaced by the player's name.
+# !!CUT!!
 
 welcome0 = """
 huch - jemand hat mich geweckt.
@@ -128,6 +129,6 @@ Probier:  HILFE
 """
 
 bye = """
-Mach's gut.
-Die Station legt sich schlafen.
+ich freue mich wenn du mal wieder vorbei schaust :-)
+!!CUT!!
 """

@@ -10,7 +10,7 @@ LAMPS = (1, 2, 3, 4)
 GREETING_ORDER = (4, 1, 3, 2)
 # so that the name fits on a line of the slip
 NAME_LENGTH = 16
-BYE = ("tschüss", "tschüß", "tschuess")
+BYE = ("tschüss", "tschüß", "tschuess", "tschau", "leave", "bye", "close", "exit")
 
 # tag number: its text in the language file
 TAGS = {
