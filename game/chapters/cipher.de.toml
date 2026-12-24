@@ -1,0 +1,26 @@
+# The chapter "cipher". Style marks: see lang/de.toml.
+
+task = """
+Ein Zettel in einer fremden Schrift:
+
+§§{word}§§
+
+Wie heißt das Wort?
+"""
+
+# what the slip shows in the script, and what has to be typed
+word = """
+mondblume
+"""
+
+help = """
+ich verstehe
+HILFE
+SCHAUEN
+das entzifferte Wort
+TSCHÜSS
+"""
+
+success = """
+Du kannst die Schrift lesen!
+"""

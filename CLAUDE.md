@@ -65,7 +65,10 @@ from there into tracked files.
 
 - The RFID reader is hardware code (`rfid.py`, `pn532.py`); tags reach the game
   through `Game.tag(uid)`, never as typed text.
-- The rotary knob is hardware code (`knob.py`); not connected to the game yet.
+- The rotary knob is hardware code (`knob.py`); it reaches the game through
+  `Game.turn` and `Game.push`.
+- On the laptop, `MTB_SIM=1 python3 game/main.py` takes `:+5`, `:push` and
+  `:<tag number>` as knob and tags.
 - The LEDs are hardware code too (`lights.py`, `apa102.py`); the game only calls
   `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied
   unchanged into `game/vendor/`.

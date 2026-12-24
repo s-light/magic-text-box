@@ -1,0 +1,22 @@
+# The chapter "pixel_order". Style marks: see lang/de.toml.
+
+intro = """
+Noch ein Spiel: jetzt kommt ein Licht nach dem anderen.
+
+Tippe die Tasten in der gleichen Reihenfolge.
+
+Bereit?  LOS
+"""
+
+help = """
+ich verstehe
+HILFE
+SCHAUEN
+LOS
+die Tasten vom Zahlenblock
+TSCHÜSS
+"""
+
+success = """
+Alles in der richtigen Reihenfolge!
+"""

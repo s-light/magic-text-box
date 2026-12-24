@@ -218,7 +218,15 @@ An extra input for one of the levels. Not wired or tried yet. It is in the
 - `board/install.sh` lets the `gpio` group use the pins. Then, to check the
   wiring, on the board: `python3 magic-text-box/game/knob.py`. If it counts the
   wrong way, swap A and B.
-- Software: `game/knob.py`. The game does not use it yet.
+- Software: `game/knob.py`, used by the dial chapter when `MTB_KNOB` is set (in
+  the service).
+
+## Pixel matrix
+
+4 × 5 pixels for the memory chapters, laid out like the number pad. For now
+these are LED 7 to 26 of the APA102 strip, row by row from the top left
+(`MATRIX_FIRST` in `game/lights.py`). The matrix is not built yet. NumLock must
+be on.
 
 ## RFID reader: PN532 on I2C
 

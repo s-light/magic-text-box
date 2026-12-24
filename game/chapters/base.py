@@ -10,6 +10,7 @@ class Chapter:
     remember how far this visitor got. The game gives it:
 
     say, led, sound, effect  the way out, as in Game
+    matrix(frames)           show (seconds, cells) pairs on the pixel matrix
     once(key)                True the first time for this visitor's name
     done()                   the chapter is solved: success(), then the next
                              chapter's start()
@@ -40,6 +41,12 @@ class Chapter:
 
     def tag(self, uid):
         """An object on the reader. True if it means something here."""
+
+    def turn(self, step):
+        """The knob turned by one detent, +1 to the right. A color or None."""
+
+    def push(self):
+        """The knob was pushed. A color or None."""
 
     def success(self):
         """The end of this chapter, not the start of the next."""

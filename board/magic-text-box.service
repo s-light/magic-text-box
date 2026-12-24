@@ -30,6 +30,8 @@ Environment=MTB_PRINTER=/dev/mtb-printer
 Environment=MTB_AUDIO=plughw:CARD=Set
 # I2C bus of the RFID reader (/dev/i2c-2)
 Environment=MTB_RFID=2
+# rotary knob on the GPIO pins
+Environment=MTB_KNOB=1
 # APA102 LEDs on SPI
 Environment=MTB_LEDS=/dev/spidev0.0
 # solved puzzles and known names, on the USB stick

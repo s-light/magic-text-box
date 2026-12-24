@@ -28,6 +28,9 @@ FADE_SECONDS = 0.6  # a lamp going on or off
 FRAME_SECONDS = 0.03
 LAMPS = 4
 STATUS_PIXEL = 5  # index: LED 6
+MATRIX_FIRST = 6  # index: the 4 x 5 matrix is LED 7 to 26, row by row
+MATRIX_PIXELS = 20
+MATRIX_COLOR = (120, 120, 255)
 GREEN, RED, ORANGE, DARK = (0, 255, 0), (255, 0, 0), (255, 70, 0), (0, 0, 0)
 # name: (seconds, color), one after the other, then dark
 STATUS = {
@@ -83,6 +86,7 @@ class Lights:
         self.level = [0.0] * LAMPS
         self.frames = []  # the rest of the running effect, a level per frame
         self.blinks = []  # status pixel: a color per frame still to show
+        self.cells = []  # matrix: the lit cells per frame still to show
         self.stopping = threading.Event()
         self.thread = None
 
@@ -98,6 +102,14 @@ class Lights:
         self.blinks = [
             color
             for seconds, color in STATUS[name]
+            for _ in range(round(seconds / FRAME_SECONDS))
+        ]
+
+    def matrix(self, frames):
+        """(seconds, lit cells) one after the other, then dark."""
+        self.cells = [
+            cells
+            for seconds, cells in frames
             for _ in range(round(seconds / FRAME_SECONDS))
         ]
 
@@ -124,6 +136,10 @@ class Lights:
             self.pixels[i] = tuple(int(part * level) for part in LAMP_COLOR)
         blinks = self.blinks  # status() may replace the list meanwhile
         self.pixels[STATUS_PIXEL] = blinks.pop(0) if blinks else DARK
+        cells = self.cells
+        lit = cells.pop(0) if cells else ()
+        for i in range(MATRIX_PIXELS):
+            self.pixels[MATRIX_FIRST + i] = MATRIX_COLOR if i in lit else DARK
         self.heart.animate(show=False)
         self.pixels.show()
 

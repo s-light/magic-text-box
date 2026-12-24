@@ -57,6 +57,17 @@ class LightsTest(unittest.TestCase):
         changes = [c for before, c in zip([lights.DARK] + seen, seen) if c != before]
         self.assertEqual(changes, [lights.ORANGE, lights.DARK] * 3)
 
+    def test_matrix_frames_run_and_end_dark(self):
+        strip = lights.Lights("unused")
+        strip.pixels.show = lambda: None
+        strip.matrix([(lights.FRAME_SECONDS, {1})])
+        strip.step()
+        self.assertEqual(
+            tuple(strip.pixels[lights.MATRIX_FIRST + 1]), lights.MATRIX_COLOR
+        )
+        strip.step()
+        self.assertEqual(tuple(strip.pixels[lights.MATRIX_FIRST + 1]), lights.DARK)
+
     def test_off_leaves_every_led_dark(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "spi"

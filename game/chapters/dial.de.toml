@@ -1,0 +1,12 @@
+# The chapter "dial". Style marks: see lang/de.toml.
+
+task = """
+Am Kasten ist ein Drehrad.
+
+Rechts 5, links 3, rechts 2.
+Dann drück den Knopf.
+"""
+
+success = """
+Klick! Das Schloss hat nachgegeben.
+"""

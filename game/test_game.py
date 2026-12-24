@@ -2,6 +2,8 @@ import unittest
 from pathlib import Path
 
 import style
+from chapters import CHAPTERS
+from chapters.pixels import CELLS
 from game import NAME_LENGTH, TAGS, Game
 from texts import TEXT, t
 
@@ -237,7 +239,61 @@ class GameTest(unittest.TestCase):
         self.game.tag("04AABBCC")
         self.assertEqual(self.game.chapter.name, "whisper")
         self.game.tag("6CECA204")
-        self.assertEqual(self.said[-1], t("tag_gold"))
+        self.assertEqual(self.said[-2:], [t("tag_gold"), t("pixels.intro")])
+        self.assertEqual(self.game.chapter.name, "pixels")
+
+    def skip_to(self, name):
+        self.game.visit |= {c.name for c in CHAPTERS[: [c.name for c in CHAPTERS].index(name)]}
+        return self.game.chapter
+
+    def test_pixels_take_the_keys_in_any_order_and_grow(self):
+        shown = []
+        self.game.matrix = shown.append
+        chapter = self.skip_to("pixels")
+        self.play("los")
+        self.assertEqual(len(chapter.keys), 2)
+        lit = {cell for key in chapter.keys for cell in CELLS[key]}
+        self.assertEqual(shown[-1][-1][1], lit)
+        self.play("".join(reversed(chapter.keys)).replace(".", ","))
+        self.assertEqual((self.pixel[-1], len(chapter.keys)), ("green", 3))
+        self.play("".join(chapter.keys[1:]))  # one missing
+        self.assertEqual((self.pixel[-1], len(chapter.keys)), ("orange", 3))
+        self.play("xyz")
+        self.assertEqual(self.pixel[-1], "red")
+        while self.game.chapter is chapter:
+            self.play("".join(chapter.keys))
+        self.assertEqual(len(chapter.keys), chapter.last)
+        self.assertEqual(self.game.chapter.name, "pixel_order")
+
+    def test_pixel_order_wants_the_same_order(self):
+        chapter = self.skip_to("pixel_order")
+        self.play("los")
+        self.play("".join(reversed(chapter.keys)))
+        self.assertEqual(self.pixel[-1], "orange")
+        self.play(" ".join(chapter.keys))
+        self.assertEqual(self.pixel[-1], "green")
+
+    def test_the_deciphered_word(self):
+        chapter = self.skip_to("cipher")
+        self.play("schauen")
+        self.assertIn("§§" + t("cipher.word") + "§§", self.said[-1])
+        self.play("mond")
+        self.assertIs(self.game.chapter, chapter)
+        self.play("Mondblume")
+        self.assertEqual(self.game.chapter.name, "dial")
+
+    def test_the_dial_code(self):
+        def turn(*turns):
+            for steps in turns:
+                for _ in range(abs(steps)):
+                    self.game.turn(1 if steps > 0 else -1)
+            self.game.push()
+
+        self.skip_to("dial")
+        turn(5, -3, 1)
+        self.assertEqual(self.pixel[-1], "orange")
+        turn(5, -3, 2)
+        self.assertEqual(self.said[-1], t("dial.success"))
         self.assertIsNone(self.game.chapter)
         self.play("schauen", "hilfe")
         self.assertEqual(self.said[-2:], [t("all_done"), t("help")])

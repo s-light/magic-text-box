@@ -8,6 +8,9 @@ written: the game does not wait for the USB stick.
 Sounds are played with aplay, on the device named in MTB_AUDIO if set; a
 device with CARD=... gets its volume set first.
 If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
+If MTB_KNOB is set, the rotary knob on the GPIO pins is used.
+For testing without the hardware, MTB_SIM lets typed lines stand in for it:
+":+5" and ":-3" turn the knob, ":push" pushes it, ":6CECA204" is a tag.
 If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
@@ -21,6 +24,7 @@ import threading
 import time
 from pathlib import Path
 
+import knob
 import lights
 import rfid
 import storage
@@ -116,6 +120,20 @@ def status(color):
         strip.status(color)
 
 
+def matrix(frames):
+    for _, cells in frames:
+        if cells:
+            show(
+                "\n".join(
+                    " ".join("*" if 4 * y + x in cells else "." for x in range(4))
+                    for y in range(5)
+                )
+                + "\n"
+            )
+    if strip:
+        strip.matrix(frames)
+
+
 sounds = queue.Queue()
 
 
@@ -154,11 +172,13 @@ def play(name):
         pass  # no aplay or amixer: the game goes on
 
 
-def wait_for_input(timeout, reader, tick):
-    """("line", text) from the keyboard, ("tag", uid) from the RFID reader, or
-    None if nothing came within the timeout. tick() is called while waiting."""
+def wait_for_input(timeout, devices, tick):
+    """("line", text) from the keyboard, ("tag", uid) from the RFID reader,
+    ("turn", step) or ("push", None) from the knob, or None if nothing came
+    within the timeout. devices: the reader and the knob, if there are any.
+    tick() is called while waiting."""
     print("> ", end="", flush=True)
-    sources = [sys.stdin] + ([reader] if reader else [])
+    sources = [sys.stdin] + list(devices)
     end = None if timeout is None else time.monotonic() + timeout
     while True:
         ready = select.select(sources, [], [], POLL_SECONDS)[0]
@@ -167,13 +187,26 @@ def wait_for_input(timeout, reader, tick):
             break
         if end is not None and time.monotonic() >= end:
             return None
-    if reader in ready:
-        print()  # leave the prompt line
-        return "tag", reader.get()
+    for device, event in devices.items():
+        if device in ready:
+            print()  # leave the prompt line
+            return event(device.get())
     line = sys.stdin.readline()
     if not line:
         raise EOFError
     return "line", line.rstrip("\n")
+
+
+def simulated(line):
+    """The hardware event a typed line stands for, see MTB_SIM; else None."""
+    if not line.startswith(":") or len(line) < 2:
+        return None
+    word = line[1:].strip()
+    if word == "push":
+        return "push", None
+    if word[0] in "+-" and word[1:].isdigit():
+        return "turn", int(word)
+    return "tag", word.upper()
 
 
 def stop(signum, frame):
@@ -196,28 +229,48 @@ def main():
     if path:
         stick = storage.Stick(path)
         game = Game(
-            say, led, save=stick.save, sound=sound, effect=effect, status=status
+            say,
+            led,
+            save=stick.save,
+            sound=sound,
+            effect=effect,
+            status=status,
+            matrix=matrix,
         )
         tick = lambda: stick.poll(game.restore)
     else:
-        game = Game(say, led, sound=sound, effect=effect, status=status)
+        game = Game(
+            say, led, sound=sound, effect=effect, status=status, matrix=matrix
+        )
         tick = lambda: None
     tick()  # already there: the welcome knows about earlier visitors
     bus = os.environ.get("MTB_RFID")
-    reader = rfid.Reader(int(bus)) if bus else None
+    devices = {}  # each with what its get() means
+    if bus:
+        devices[rfid.Reader(int(bus))] = lambda uid: ("tag", uid)
+    if os.environ.get("MTB_KNOB"):
+        devices[knob.Knob()] = lambda event: event
     game.start()
     try:
         while True:
             if strip:
                 strip.visitor(game.used)
             # only a station that was used has something to forget
-            event = wait_for_input(IDLE_SECONDS if game.used else None, reader, tick)
+            event = wait_for_input(IDLE_SECONDS if game.used else None, devices, tick)
             if event is None:
                 game.reset()
                 lamps_touched = False
                 continue
             kind, value = event
-            if kind == "tag":
+            if kind == "line" and os.environ.get("MTB_SIM"):
+                kind, value = simulated(value) or event
+            if kind == "turn":
+                # one by one, as the knob sends them
+                for _ in range(abs(value)):
+                    game.turn(1 if value > 0 else -1)
+            elif kind == "push":
+                game.push()
+            elif kind == "tag":
                 copy(f"[tag {value}]")  # to find out the number of a new tag
                 game.tag(value)
             else:

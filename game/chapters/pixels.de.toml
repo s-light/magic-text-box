@@ -1,0 +1,23 @@
+# The chapter "pixels". Style marks: see lang/de.toml.
+
+intro = """
+Die Wesen spielen mit Licht.
+
+Merk dir, was leuchtet, und tippe die Tasten
+auf dem Zahlenblock. Dann ENTER.
+
+Bereit?  LOS
+"""
+
+help = """
+ich verstehe
+HILFE
+SCHAUEN
+LOS
+die Tasten vom Zahlenblock
+TSCHÜSS
+"""
+
+success = """
+Du hast ein gutes Auge!
+"""

@@ -37,6 +37,7 @@ class Game:
         sound=lambda name: None,
         effect=lambda name: None,
         status=lambda color: None,
+        matrix=lambda frames: None,
     ):
         self.say = say
         self.led = led
@@ -44,6 +45,7 @@ class Game:
         self.sound = sound
         self.effect = effect  # a short show of the four lamps
         self.status = status  # the pixel at the keyboard: green, red, orange
+        self.matrix = matrix
         # kept: the names, "chapter:name" solved and "key:name" already said
         progress = progress or {}
         self.known_names = set(progress.get("names", []))
@@ -124,6 +126,7 @@ class Game:
         self._clear()
         for n in LAMPS:
             self.led(n, False)
+        self.matrix([])
         self.asleep = True
 
     def handle(self, line):
@@ -179,6 +182,21 @@ class Game:
             color = earlier.after(words)
             if color:
                 return color
+
+    def turn(self, step):
+        """The knob turned by one detent."""
+        self._knob(lambda chapter: chapter.turn(step))
+
+    def push(self):
+        self._knob(lambda chapter: chapter.push())
+
+    def _knob(self, act):
+        if self.asleep:
+            self.start()
+        self.used = True
+        color = self.chapter and act(self.chapter)
+        if color:
+            self.status(color)
 
     def tag(self, uid):
         """An object was put on the reader. Not typed input: an open name
