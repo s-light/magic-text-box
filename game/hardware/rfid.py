@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 
-from pn532 import PN532, I2CTransport, PN532Error
+from hardware.pn532 import PN532, I2CTransport, PN532Error
 
 ADDRESS = 0x24
 POLL_SECONDS = 0.2

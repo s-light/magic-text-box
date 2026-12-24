@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run on the laptop: switch the paper printing on the board off or on again.
-# The file is NO_PRINT in game/main.py; a reboot removes it.
+# The file is NO_PRINT in game/hardware/printer.py; a reboot removes it.
 set -eu
 
 case "${1:-}" in

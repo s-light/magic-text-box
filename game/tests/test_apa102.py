@@ -1,6 +1,6 @@
 import unittest
 
-import apa102
+from hardware import apa102
 
 
 class FrameTest(unittest.TestCase):

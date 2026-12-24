@@ -1,6 +1,6 @@
 import unittest
 
-from knob import Quadrature
+from hardware.knob import Quadrature
 
 ONE_WAY = [(0, 1), (1, 1), (1, 0), (0, 0)]
 

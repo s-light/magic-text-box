@@ -154,7 +154,7 @@ class GameTest(unittest.TestCase):
         self.to_greeting()
         self.play("licht 4", "licht 1", "licht 3", "licht 2")
         for name in sounds:
-            self.assertTrue((Path(__file__).parent / "sounds" / f"{name}.wav").is_file())
+            self.assertTrue((Path(__file__).parents[1] / "sounds" / f"{name}.wav").is_file())
 
     def test_full_welcome_until_a_name_is_known(self):
         self.game.start()

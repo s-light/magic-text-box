@@ -1,12 +1,10 @@
 """The game in a terminal: the slips and the lamps are shown as text.
 
-If MTB_PRINTER names the printer's device, the slips are printed there, unless
-the file NO_PRINT exists (to save paper while testing).
+The slips are also printed, as hardware/printer.py describes.
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
 there too. If MTB_PROGRESS names a file, progress is saved in it, once its folder can be
 written: the game does not wait for the USB stick.
-Sounds are played with aplay, on the device named in MTB_AUDIO if set; a
-device with CARD=... gets its volume set first.
+Sounds are played as hardware/sound.py describes.
 If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
 If MTB_KNOB is set, the rotary knob on the GPIO pins is used.
 For testing without the hardware, MTB_SIM lets typed lines stand in for it:
@@ -15,21 +13,15 @@ If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
 import os
-import queue
 import select
 import signal
-import subprocess
 import sys
-import threading
 import time
-from pathlib import Path
 
-import knob
-import lights
-import rfid
 import storage
 import style
 from game import LAMPS, Game
+from hardware import knob, lights, printer, rfid, sound
 
 IDLE_SECONDS = 10 * 60  # then the station forgets the visitor
 
@@ -37,10 +29,6 @@ lamps = {n: False for n in LAMPS}
 lamps_touched = False
 strip = None  # the real LEDs, if there are any
 POLL_SECONDS = 1  # how often to look for the stick
-PRINT_SECONDS = 5  # longest wait for the printer when the game ends
-VOLUME = "70%"  # of the sound card
-# in /tmp: gone after a reboot, so printing cannot stay off by mistake
-NO_PRINT = "/tmp/mtb-no-print"
 
 
 def send(variable, data):
@@ -68,32 +56,9 @@ def show(text):
     copy(text)
 
 
-slips = queue.Queue()
-
-
-def print_slips():
-    """Write the slips to the printer, each one completely. A printer that is
-    busy or out of paper only holds up this thread, not the game."""
-    while True:
-        data = slips.get()
-        if data is None:
-            return
-        try:
-            # no O_CREAT: without a printer there is nothing to write to
-            fd = os.open(os.environ["MTB_PRINTER"], os.O_WRONLY | os.O_APPEND)
-            try:
-                while data:
-                    data = data[os.write(fd, data) :]
-            finally:
-                os.close(fd)
-        except OSError:
-            pass  # the game must go on without it
-
-
 def say(text):
     show(f"\n{style.ansi(text)}\n")
-    if os.environ.get("MTB_PRINTER") and not os.path.exists(NO_PRINT):
-        slips.put(style.printer(text))
+    printer.slip(style.printer(text))
 
 
 def led(n, on):
@@ -132,44 +97,6 @@ def matrix(frames):
             )
     if strip:
         strip.matrix(frames)
-
-
-sounds = queue.Queue()
-
-
-def sound(name):
-    """Play sounds/<name>.wav after the ones before it; the game does not wait."""
-    sounds.put(name)
-
-
-def play_sounds():
-    # one at a time: the sound card takes only one player
-    while True:
-        play(sounds.get())
-
-
-def play(name):
-    device = os.environ.get("MTB_AUDIO")
-    command = ["aplay", "-q"] + (["-D", device] if device else [])
-    try:
-        # here and not at boot: the USB card may turn up after the game
-        if device and "CARD=" in device:
-            card = device.split("CARD=")[1].split(",")[0]
-            subprocess.run(
-                ["amixer", "-q", "-c", card, "sset", "PCM", VOLUME],
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=2,
-            )
-        subprocess.run(
-            command + [Path(__file__).parent / "sounds" / f"{name}.wav"],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        pass  # no aplay or amixer: the game goes on
 
 
 def wait_for_input(timeout, devices, tick):
@@ -218,9 +145,8 @@ def main():
     global lamps_touched, strip
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, stop)
-    threading.Thread(target=play_sounds, daemon=True).start()
-    printing = threading.Thread(target=print_slips, daemon=True)
-    printing.start()
+    sound.start()
+    printer.start()
     device = os.environ.get("MTB_LEDS")
     if device:
         strip = lights.Lights(device)
@@ -232,7 +158,7 @@ def main():
             say,
             led,
             save=stick.save,
-            sound=sound,
+            sound=sound.play,
             effect=effect,
             status=status,
             matrix=matrix,
@@ -240,7 +166,7 @@ def main():
         tick = lambda: stick.poll(game.restore)
     else:
         game = Game(
-            say, led, sound=sound, effect=effect, status=status, matrix=matrix
+            say, led, sound=sound.play, effect=effect, status=status, matrix=matrix
         )
         tick = lambda: None
     tick()  # already there: the welcome knows about earlier visitors
@@ -284,8 +210,7 @@ def main():
     finally:
         if strip:
             strip.off()
-        slips.put(None)
-        printing.join(PRINT_SECONDS)  # let the last slip come out
+        printer.stop()
 
 
 if __name__ == "__main__":

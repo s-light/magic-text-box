@@ -119,7 +119,7 @@ cannot damage the system. The progress stick stays writable. Set up once:
 - Two speakers are planned: keep sounds in stereo, some may use left and right.
   With the one speaker only the left channel is heard.
 - Sounds are WAV files in `game/sounds/`; replace them with own recordings.
-- The game sets the card's volume (`VOLUME` in `game/main.py`) before each sound,
+- The game sets the card's volume (`VOLUME` in `game/hardware/sound.py`) before each sound,
   because the card may not be there yet when the game starts.
 - Next for sound, not wired yet: keep the USB card and put a PAM8406 amplifier (5 V, with volume knob)
   behind it. Speaker only between the + and - of one channel, neither to GND.
@@ -177,20 +177,20 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - The game uses six LEDs: four lamps, the breathing one and LED 6 as the status
   pixel at the keyboard (green: understood, red: not understood, both for
   3 s; orange, blinking 3 times: wrong lamp), with a written note beside it. It is not built yet. It writes 100
-  (`PIXELS` in `game/lights.py`), so that the rest of the connected strip (74 LEDs)
+  (`PIXELS` in `game/hardware/lights.py`), so that the rest of the connected strip (74 LEDs)
   is dark.
 - SPI is set up by `board/install.sh`, followed by a reboot: it enables the
   `spi-spidev0` overlay and lets the `spi` group write to `/dev/spidev0.0`.
   That overlay limits the clock to 1 MHz, which is plenty.
 - The `spi-spidev0` overlay sets no pins, so on its own nothing reaches the
   header. `board/install.sh` therefore also installs `board/spi0-pins.dts`.
-- Software: `game/lights.py` draws on the SPI device named in `MTB_LEDS` (set in
+- Software: `game/hardware/lights.py` draws on the SPI device named in `MTB_LEDS` (set in
   `board/magic-text-box.service`) with Adafruit's CircuitPython animation
   library (`game/vendor/`). LEDs 1 to 4 are the lamps and fade; LED 5 breathes
   (very dimly while no visitor is there)
   to show that the box is alive. The game switches all of them off when it is
   stopped, so also before a shutdown or reboot. Colours and times are at the top of the file,
-  brightness in `game/apa102.py`. The text lamps are still shown.
+  brightness in `game/hardware/apa102.py`. The text lamps are still shown.
 - To set up: `board/deploy.sh`, then
   `ssh -t magic-text-box sudo magic-text-box/board/install.sh`, then reboot (on a
   locked card, run `board/readwrite.sh` on the board first).
@@ -216,16 +216,16 @@ An extra input for one of the levels. Not wired or tried yet. It is in the
 - The pin names are from the BPI-M2 Ultra table (same header according to the
   vendor); check them once.
 - `board/install.sh` lets the `gpio` group use the pins. Then, to check the
-  wiring, on the board: `python3 magic-text-box/game/knob.py`. If it counts the
+  wiring, on the board: `python3 magic-text-box/game/hardware/knob.py`. If it counts the
   wrong way, swap A and B.
-- Software: `game/knob.py`, used by the dial chapter when `MTB_KNOB` is set (in
+- Software: `game/hardware/knob.py`, used by the dial chapter when `MTB_KNOB` is set (in
   the service).
 
 ## Pixel matrix
 
 4 × 5 pixels for the memory chapters, laid out like the number pad. For now
 these are LED 7 to 26 of the APA102 strip, row by row from the top left
-(`MATRIX_FIRST` in `game/lights.py`). The matrix is not built yet. NumLock must
+(`MATRIX_FIRST` in `game/hardware/lights.py`). The matrix is not built yet. NumLock must
 be on.
 
 ## RFID reader: PN532 on I2C
@@ -269,7 +269,7 @@ Tested 2026-12-23: the module answers at 0x24 (firmware 1.6) with the first
 switch ON and the second OFF. With both OFF it does not answer. A 4-byte tag was read.
 
 The game uses the reader if `MTB_RFID` holds the bus number (set in
-`board/magic-text-box.service`). Code: `game/rfid.py` and `game/pn532.py`.
+`board/magic-text-box.service`). Code: `game/hardware/rfid.py` and `game/hardware/pn532.py`.
 
 ## Printer: CognitiveTPG A799
 

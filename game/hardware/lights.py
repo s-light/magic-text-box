@@ -10,13 +10,13 @@ import sys
 import threading
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent / "vendor"))
+sys.path.append(str(Path(__file__).parents[1] / "vendor"))
 
 from adafruit_led_animation.animation.pulse import Pulse  # noqa: E402
 from adafruit_led_animation.helper import PixelSubset  # noqa: E402
 from adafruit_pixelbuf import PixelBuf  # noqa: E402
 
-import apa102  # noqa: E402
+from hardware import apa102  # noqa: E402
 
 LAMP_COLOR = (255, 140, 20)  # warm yellow: red, green, blue
 HEART_COLOR = (20, 200, 160)  # sea green

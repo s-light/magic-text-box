@@ -63,20 +63,22 @@ from there into tracked files.
 
 ## Code structure
 
-- The RFID reader is hardware code (`rfid.py`, `pn532.py`); tags reach the game
+- The RFID reader is hardware code (`hardware/rfid.py`, `hardware/pn532.py`); tags reach the game
   through `Game.tag(uid)`, never as typed text.
-- The rotary knob is hardware code (`knob.py`); it reaches the game through
+- The rotary knob is hardware code (`hardware/knob.py`); it reaches the game through
   `Game.turn` and `Game.push`.
 - On the laptop, `MTB_SIM=1 python3 game/main.py` takes `:+5`, `:push` and
   `:<tag number>` as knob and tags.
-- The LEDs are hardware code too (`lights.py`, `apa102.py`); the game only calls
+- The LEDs are hardware code too (`hardware/lights.py`,
+  `hardware/apa102.py`); the game only calls
   `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied
   unchanged into `game/vendor/`.
 - Saved progress may arrive after the game has started (`storage.Stick`,
   `Game.restore`): the game does not wait for the stick.
 - Play on the laptop: `python3 game/main.py`. Tests:
   `python3 -m unittest discover game`.
-- The game lives in `game/`, the board setup in `board/`.
+- The game lives in `game/`, the board setup in `board/`. Hardware code is
+  in `game/hardware/`, the tests are in `game/tests/`.
 - Board: `board/deploy.sh` runs the tests, copies the game over and restarts it,
   unlocking the card for the copy. No password needed.
   `board/reset-progress.sh` makes the station forget puzzles and names.

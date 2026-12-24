@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import lights
+from hardware import lights
 
 
 class LightsTest(unittest.TestCase):

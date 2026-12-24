@@ -7,7 +7,7 @@ turning it. Decoder and edge-event reading are taken from the light-desk project
 Wiring, header pins: A 29 (PH0), B 31 (PH1), push button 33 (PH2), common 30
 (GND). The internal pull-ups are used; never connect 5 V.
 
-Run it alone to check the wiring: python3 game/knob.py
+Run it alone to check the wiring: python3 game/hardware/knob.py
 """
 
 import datetime

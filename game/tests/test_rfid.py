@@ -1,6 +1,6 @@
 import unittest
 
-from rfid import LOST_POLLS, TagTracker
+from hardware.rfid import LOST_POLLS, TagTracker
 
 
 class TagTrackerTest(unittest.TestCase):
