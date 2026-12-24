@@ -1,6 +1,7 @@
 """The game in a terminal: the slips and the lamps are shown as text.
 
-If MTB_PRINTER names the printer's device, the slips are printed there.
+If MTB_PRINTER names the printer's device, the slips are printed there, unless
+the file NO_PRINT exists (to save paper while testing).
 If MTB_COPY_TO names a device (the board's serial port), everything is shown
 there too. If MTB_PROGRESS names a file, progress is saved in it, once its folder can be
 written: the game does not wait for the USB stick.
@@ -34,6 +35,8 @@ strip = None  # the real LEDs, if there are any
 POLL_SECONDS = 1  # how often to look for the stick
 PRINT_SECONDS = 5  # longest wait for the printer when the game ends
 VOLUME = "70%"  # of the sound card
+# in /tmp: gone after a reboot, so printing cannot stay off by mistake
+NO_PRINT = "/tmp/mtb-no-print"
 
 
 def send(variable, data):
@@ -85,7 +88,7 @@ def print_slips():
 
 def say(text):
     show(f"\n{style.ansi(text)}\n")
-    if os.environ.get("MTB_PRINTER"):
+    if os.environ.get("MTB_PRINTER") and not os.path.exists(NO_PRINT):
         slips.put(style.printer(text))
 
 

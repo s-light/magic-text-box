@@ -32,8 +32,8 @@ def load(path):
         with open(path, encoding="utf-8") as file:
             progress = json.load(file)
         return {
-            "solved": bool(progress.get("solved")),
-            "names": [str(name) for name in progress.get("names", [])],
+            key: [str(name) for name in progress.get(key, [])]
+            for key in ("names", "solved_by")
         }
     except FileNotFoundError:
         return {}

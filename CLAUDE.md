@@ -55,8 +55,8 @@ from there into tracked files.
   A microcontroller is added only if a special sensor or similar needs it; none is
   needed now.
 - The system runs read-only so that power cuts do no harm. Game progress goes on
-  a separate USB stick. It is shared: what one player solves stays solved for
-  everyone. Typed names are saved there too; the stick never goes into the repo.
+  a separate USB stick. Puzzles are solved per typed name: a new name starts
+  fresh, as does a visitor who skips the name. Names are saved there too; the stick never goes into the repo.
 - Printer: CognitiveTPG A799 (80 mm direct thermal, ESC/POS), with USB and
   RS-232. Which of the two to use is open.
 - Paper must be phenol-free.
@@ -65,6 +65,7 @@ from there into tracked files.
 
 - The RFID reader is hardware code (`rfid.py`, `pn532.py`); tags reach the game
   through `Game.tag(uid)`, never as typed text.
+- The rotary knob is hardware code (`knob.py`); not connected to the game yet.
 - The LEDs are hardware code too (`lights.py`, `apa102.py`); the game only calls
   `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied
   unchanged into `game/vendor/`.

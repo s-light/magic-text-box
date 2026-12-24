@@ -106,8 +106,8 @@ cannot damage the system. The progress stick stays writable. Set up once:
 
 - ext4, label `mtb-progress`, mounted at `/mnt/mtb-progress` (set up by
   `board/install.sh`).
-- `progress.json` holds the solved puzzles and the names players typed. Both
-  apply to everyone. `board/reset-progress.sh` deletes it (from the laptop).
+- `progress.json` holds the names players typed and which of them solved the
+  puzzle. `board/reset-progress.sh` deletes it (from the laptop).
 - The board can take more than 5 s to see the stick, so `install.sh` waits up to
   30 s for it, in the background. A stick plugged in later is not mounted:
   reboot.
@@ -194,6 +194,26 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 ## Lid
 
 - One servo opens the lid. See "No hardware PWM" under Computer.
+
+## Rotary knob (encoder with push button)
+
+An extra input for one of the levels. Not wired or tried yet.
+
+| Encoder             | 40-pin header | SoC pin |
+| ------------------- | ------------- | ------- |
+| A (CLK)             | 29            | PH0     |
+| B (DT)              | 31            | PH1     |
+| push button (SW)    | 33            | PH2     |
+| common (GND)        | 30            |         |
+
+- Everything switches to GND, with the internal pull-ups. A module with a `+`
+  pin gets 3.3 V (header pin 1 or 17), **never 5 V**.
+- The pin names are from the BPI-M2 Ultra table (same header according to the
+  vendor); check them once.
+- `board/install.sh` lets the `gpio` group use the pins. Then, to check the
+  wiring, on the board: `python3 magic-text-box/game/knob.py`. If it counts the
+  wrong way, swap A and B.
+- Software: `game/knob.py`. The game does not use it yet.
 
 ## RFID reader: PN532 on I2C
 
@@ -282,6 +302,14 @@ The printer shows up as `/dev/usb/lp0` (or `lp1`). Your user needs the `lp`
 group, once: `sudo usermod -aG lp $USER`, then log in again. Then:
 
     MTB_PRINTER=/dev/usb/lp1 python3 game/main.py
+
+### Paper off while testing
+
+    board/print.sh off    # the slips only show as text
+    board/print.sh on
+
+Takes effect at once, without a restart. A reboot turns printing on again. On
+the laptop: leave `MTB_PRINTER` unset.
 
 ### Printer on the board
 

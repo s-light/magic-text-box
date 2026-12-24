@@ -3,6 +3,11 @@
 set -eu
 cd "$(dirname "$0")"
 
+if [ "$(id -u)" -ne 0 ]; then
+    echo "run with sudo" >&2
+    exit 1
+fi
+
 if findmnt -no OPTIONS / | grep -qE '(^|,)ro(,|$)'; then
     echo "the SD card is read-only: run board/readwrite.sh first" >&2
     exit 1
@@ -39,6 +44,11 @@ grep -q "^user_overlays=.*spi0-pins" "$env" ||
 echo 'SUBSYSTEM=="spidev", GROUP="spi", MODE="0660"' >/etc/udev/rules.d/60-spidev.rules
 udevadm control --reload
 udevadm trigger --subsystem-match=spidev --settle
+
+# the GPIO pins (rotary knob) belong to root alone; let the gpio group use them
+echo 'SUBSYSTEM=="gpio", KERNEL=="gpiochip*", GROUP="gpio", MODE="0660"' >/etc/udev/rules.d/60-gpio.rules
+udevadm control --reload
+udevadm trigger --subsystem-match=gpio --settle
 
 # a fixed name for the receipt printer (USB), writable by the lp group
 echo 'SUBSYSTEM=="usbmisc", ATTRS{idVendor}=="05d9", ATTRS{idProduct}=="a795", GROUP="lp", MODE="0660", SYMLINK+="mtb-printer"' \

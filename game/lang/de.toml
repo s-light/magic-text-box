@@ -8,7 +8,6 @@
 #   **bold**   
 #   //italic//   
 #   __underline__   
-#   ~~strike through~~
 #   ^^tall^^   
 #   ##white on black##
 # {name} is replaced by the player's name.
@@ -140,7 +139,6 @@ Normal Text.
 **bold**
 //italic//   
 __underline__   
-~~strike through~~
 ^^tall^^   
 ##white on black##
 { name } is replaced by the player's name.

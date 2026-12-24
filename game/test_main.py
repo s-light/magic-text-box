@@ -20,6 +20,14 @@ class PrintTest(unittest.TestCase):
                 printer.read(), style.printer("eins") + style.printer("zwei")
             )
 
+    def test_printing_can_be_switched_off(self):
+        with tempfile.NamedTemporaryFile() as off:
+            with mock.patch.dict(os.environ, MTB_PRINTER="/nonexistent"), \
+                    mock.patch.object(main, "NO_PRINT", off.name), \
+                    mock.patch.object(main, "show"):
+                main.say("eins")
+        self.assertTrue(main.slips.empty())
+
 
 if __name__ == "__main__":
     unittest.main()

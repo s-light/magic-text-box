@@ -4,6 +4,8 @@ Game logic.
 No hardware code and no sentences in here.
 """
 
+import re
+
 from texts import t
 
 LAMPS = (1, 2, 3, 4)
@@ -11,6 +13,9 @@ GREETING_ORDER = (4, 1, 3, 2)
 # so that the name fits on a line of the slip
 NAME_LENGTH = 16
 BYE = ("tschüss", "tschüß", "tschuess", "tschau", "leave", "bye", "close", "exit")
+
+# what arrow, Delete or function keys type: not part of a command or name
+KEY_CODES = re.compile(r"\x1b(\[\[?[0-9;]*[~A-Za-z]|O[A-Za-z])?")
 
 # tag number: its text in the language file
 TAGS = {
@@ -36,24 +41,27 @@ class Game:
         self.save = save
         self.sound = sound
         self.effect = effect  # a short show of the four lamps
-        # for everyone, and kept: the station as a whole moves forward
+        # kept: the names, and who of them has solved the puzzle
         progress = progress or {}
-        self.solved = progress.get("solved", False)
         self.known_names = set(progress.get("names", []))
+        self.solved_by = set(progress.get("solved_by", []))
         self._clear()
 
     def restore(self, progress):
         """Saved progress that arrives late, merged with what happened since."""
-        solved = progress.get("solved", False)
         names = set(progress.get("names", []))
-        new = (self.solved and not solved) or bool(self.known_names - names)
-        self.solved = self.solved or solved
+        solved_by = set(progress.get("solved_by", []))
+        new = bool(self.known_names - names or self.solved_by - solved_by)
         self.known_names |= names
+        self.solved_by |= solved_by
+        self.solved = self.solved or self.name in self.solved_by
         if new:
             self._save()
 
     def _save(self):
-        self.save({"solved": self.solved, "names": sorted(self.known_names)})
+        self.save(
+            {"names": sorted(self.known_names), "solved_by": sorted(self.solved_by)}
+        )
 
     def _lamps(self, on):
         for n in LAMPS:
@@ -61,6 +69,8 @@ class Game:
 
     def _clear(self):
         """Forget the visitor."""
+        self.name = None  # also if the visitor skipped the question
+        self.solved = False  # by this visitor
         self.asked_name = False  # waiting for the answer
         self.seen_note = False
         self.greeted = 0  # number of correct greetings in a row
@@ -83,6 +93,8 @@ class Game:
         if self.asleep:
             self.start()  # any line, also an empty one
             return
+        # no control characters: they could steer the printer or terminal
+        line = "".join(c for c in KEY_CODES.sub("", line) if c.isprintable())
         words = line.lower().split()
         if not words:
             return
@@ -120,12 +132,13 @@ class Game:
         # if uid is ``
 
     def _greet(self, line):
-        # no control characters: they could steer the printer or terminal
-        name = "".join(c for c in line if c.isprintable()).strip()[:NAME_LENGTH]
-        key = "welcome_back" if name.casefold() in self.known_names else "welcome2"
+        name = line.strip()[:NAME_LENGTH]
+        self.name = name.casefold()
+        self.solved = self.name in self.solved_by
+        key = "welcome_back" if self.name in self.known_names else "welcome2"
         if key == "welcome2":
             self.effect("flash")
-            self.known_names.add(name.casefold())
+            self.known_names.add(self.name)
             self._save()
         self.say(t(key).replace("{name}", name))
 
@@ -150,6 +163,8 @@ class Game:
                 self.say(t("greeted"))
             else:
                 self.solved = True
-                self._save()
+                if self.name:
+                    self.solved_by.add(self.name)
+                    self._save()
                 self.sound("de_gold")
                 self.say(t("solved"))

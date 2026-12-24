@@ -12,11 +12,14 @@ class RestoreTest(unittest.TestCase):
     def test_late_progress_is_merged(self):
         saved, lit = [], {}
         game = Game(lambda text: None, lit.__setitem__, save=saved.append)
-        game.known_names.add("new")
-        game.restore({"solved": True, "names": ["old"]})
+        game.start()
+        game.handle("Old")  # typed before the stick was there
+        game.known_names = {"new"}
+        saved.clear()
+        game.restore({"names": ["old"], "solved_by": ["old"]})
         self.assertTrue(game.solved)
         self.assertEqual(lit, {})  # the lamps stay dark
-        self.assertEqual(saved, [{"solved": True, "names": ["new", "old"]}])
+        self.assertEqual(saved, [{"names": ["new", "old"], "solved_by": ["old"]}])
 
 
 class GameTest(unittest.TestCase):
@@ -56,6 +59,27 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.lamps, {})
         game.reset()
         self.assertEqual(self.lamps, {1: False, 2: False, 3: False, 4: False})
+
+    def test_each_name_solves_for_itself(self):
+        self.game.start()
+        self.play("Kim", "licht 4", "licht 1", "licht 3", "licht 2", "tschüss")
+        self.play("", "Alex", "licht 4")
+        self.assertEqual(self.said[-1], t("greeted"))
+        self.play("tschüss", "", "KIM", "licht 4")
+        self.assertEqual(self.said[-1], t("already_solved"))
+
+    def test_without_a_name_every_visit_is_fresh(self):
+        self.game.start()
+        self.play("hilfe", "licht 4", "licht 1", "licht 3", "licht 2", "tschüss")
+        self.play("", "hilfe", "licht 4")
+        self.assertEqual(self.said[-1], t("greeted"))
+
+    def test_keys_are_not_a_name(self):
+        self.game.start()
+        self.play("\x1b[3~\x1b[5~\x1b[[A")
+        self.assertTrue(self.game.asked_name)
+        self.play("\x1b[DKim")
+        self.assertEqual(self.said[-1], t("welcome2").replace("{name}", "Kim"))
 
     def test_rustles_on_each_right_lamp(self):
         sounds = []
