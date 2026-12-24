@@ -33,7 +33,7 @@ def load(path):
             progress = json.load(file)
         return {
             key: [str(name) for name in progress.get(key, [])]
-            for key in ("names", "solved_by", "warned")
+            for key in ("names", "done", "told")
         }
     except FileNotFoundError:
         return {}

@@ -155,7 +155,7 @@ See [hardware.md](hardware.md).
 ## 5. Open items and next steps
 
 Done: first puzzle (greet four Wesen in the right order), running on the board at
-boot, texts in `game/lang/de.toml`, saved progress, rustling sound, RFID reader
+boot, one file per chapter with its texts in `game/chapters/`, saved progress, rustling sound, RFID reader
 with three test tags that each print their own text, APA102 LEDs (four lamps that
 fade, a fifth that breathes), read-only SD card. A restart takes about 24 s,
 which is fast enough.

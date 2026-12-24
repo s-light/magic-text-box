@@ -81,13 +81,16 @@ from there into tracked files.
   the sudo password, so the owner runs them. A changed
   `board/magic-text-box.service` takes effect only through `install.sh`, after
   `board/readwrite.sh`.
-- Keep the game logic (`game.py`) free of hardware code. It reaches the outside
+- The story is in chapters, one file each in `game/chapters/` with its texts
+  beside it; the order is `CHAPTERS` in `chapters/__init__.py`. `game.py` keeps
+  the name question, `tschüss`, `hilfe`, `schauen` and the saved progress.
+- Keep the game logic (`game.py`, `chapters/`) free of hardware code. It reaches the outside
   world only through small functions such as `say(text)`, `led(n, on)` and
   `open_box()`. Only `main.py` and the hardware functions differ between laptop
   and board.
 - Use plain Python with as few dependencies as possible (no `pip` on the board).
-- Keep all texts in one place (`game/lang/*.toml`, one file per language); the
-  game logic contains no sentences. Style marks are listed at the top of the
+- Texts are in `game/lang/*.toml` (the station's own) and beside each chapter
+  (`<chapter>.<language>.toml`); the game logic contains no sentences. Style marks are listed at the top of the
   file and handled in `style.py`.
 - Puzzle logic and hardware actions are Python; text files hold only text.
 - Keep the text output swappable (printer now, maybe a glow writer later).

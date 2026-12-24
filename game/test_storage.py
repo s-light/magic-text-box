@@ -12,7 +12,7 @@ class StorageTest(unittest.TestCase):
         self.path = os.path.join(folder.name, "progress.json")
 
     def test_save_and_load(self):
-        progress = {"names": ["jörg"], "solved_by": ["jörg"], "warned": []}
+        progress = {"names": ["jörg"], "done": ["welcome:jörg"], "told": []}
         storage.save(self.path, progress)
         self.assertEqual(storage.load(self.path), progress)
 

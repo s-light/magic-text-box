@@ -1,0 +1,40 @@
+# The chapter "greeting". Style marks: see lang/de.toml.
+
+look = """
+Vier Lampen. Von links:
+1  2  3  4
+Hinter jeder wohnt ein Wesen.
+
+Eine Notiz klebt daneben:
+
+"Sie zeigen sich nur, wenn man sie der Reihe nach grüßt.
+Ganz rechts wohnt das Älteste. Es kommt zuerst.
+Dann das Wesen, das am weitesten von ihm weg wohnt.
+Dann der Nachbar des Ältesten.
+Das Schüchterne zuletzt."
+
+Zum Grüßen:  HALLO 2
+"""
+
+help = """
+ich verstehe
+HILFE
+SCHAUEN
+HALLO und eine Zahl
+TSCHÜSS
+"""
+
+scared = """
+Husch! Alle Lampen aus die Wesen verstecken sich.
+Versuch es noch einmal..
+"""
+
+success = """
+Alle Wesen sind nun wach :-)
+schön, dass du es geschafft hast!
+"""
+
+already_solved = """
+Die vier Wesen sind schon wach.
+Sie blinzeln dir zu.
+"""

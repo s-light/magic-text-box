@@ -9,7 +9,8 @@ whose SD card is read-only. Details: [handover.md](handover.md) (story, next ste
 
     python3 game/main.py
 
-The texts are German, in `game/lang/de.toml`. `tschüss` ends a visit. Quit with
+The texts are German, in `game/lang/de.toml` and beside each chapter in
+`game/chapters/`. `tschüss` ends a visit. Quit with
 Ctrl+D. Tests: `python3 -m unittest discover game`.
 
 ## Run it on the board

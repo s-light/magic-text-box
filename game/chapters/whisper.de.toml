@@ -1,0 +1,5 @@
+# The chapter "whisper". Style marks: see lang/de.toml.
+
+hint = """
+Sie haben gerade etwas geflüstert - hast du es gehört?
+"""

@@ -1,15 +1,16 @@
 """
-Game logic.
+Game logic: the station, its visitors and the way through the chapters.
 
-No hardware code and no sentences in here.
+The puzzles are in chapters/. No hardware code and no sentences in here.
 """
 
 import re
 
+from chapters import CHAPTERS
+from chapters.base import LAMPS
+from chapters.greeting import GREETING
 from texts import t
 
-LAMPS = (1, 2, 3, 4)
-GREETING_ORDER = (4, 1, 3, 2)
 # so that the name fits on a line of the slip
 NAME_LENGTH = 16
 BYE = ("tschüss", "tschüß", "tschuess", "tschau", "leave", "bye", "close", "exit")
@@ -43,28 +44,22 @@ class Game:
         self.sound = sound
         self.effect = effect  # a short show of the four lamps
         self.status = status  # the pixel at the keyboard: green, red, orange
-        # kept: the names, who of them has solved the puzzle and who was warned
+        # kept: the names, "chapter:name" solved and "key:name" already said
         progress = progress or {}
         self.known_names = set(progress.get("names", []))
-        self.solved_by = set(progress.get("solved_by", []))
-        self.warned_names = set(progress.get("warned", []))
+        self.solved = set(progress.get("done", []))
+        self.told = set(progress.get("told", []))
         self._clear()
 
     def restore(self, progress):
         """Saved progress that arrives late, merged with what happened since."""
         names = set(progress.get("names", []))
-        solved_by = set(progress.get("solved_by", []))
-        warned = set(progress.get("warned", []))
-        new = bool(
-            self.known_names - names
-            or self.solved_by - solved_by
-            or self.warned_names - warned
-        )
-        self.warned_names |= warned
-        self.warned = self.warned or self.name in self.warned_names
+        solved = set(progress.get("done", []))
+        told = set(progress.get("told", []))
+        new = bool(self.known_names - names or self.solved - solved or self.told - told)
         self.known_names |= names
-        self.solved_by |= solved_by
-        self.solved = self.solved or self.name in self.solved_by
+        self.solved |= solved
+        self.told |= told
         if new:
             self._save()
 
@@ -72,25 +67,51 @@ class Game:
         self.save(
             {
                 "names": sorted(self.known_names),
-                "solved_by": sorted(self.solved_by),
-                "warned": sorted(self.warned_names),
+                "done": sorted(self.solved),
+                "told": sorted(self.told),
             }
         )
-
-    def _lamps(self, on):
-        for n in LAMPS:
-            self.led(n, on)
 
     def _clear(self):
         """Forget the visitor."""
         self.name = None  # also if the visitor skipped the question
-        self.solved = False  # by this visitor
-        self.warned = False  # has read why the lamps went out
+        self.visit = set()  # "chapter" and "key" of this visit
+        self.chapters = [chapter(self) for chapter in CHAPTERS]
         self.asked_name = False  # waiting for the answer
-        self.seen_note = False
-        self.greeted = 0  # number of correct greetings in a row
         self.used = False  # a visitor is there: typed something or used a tag
         self.asleep = False  # the next line wakes the station
+
+    def _had(self, key, kept):
+        return key in self.visit or (self.name and f"{key}:{self.name}" in kept)
+
+    def _note(self, key, kept):
+        self.visit.add(key)
+        if self.name:  # without a name nothing is kept
+            kept.add(f"{key}:{self.name}")
+            self._save()
+
+    @property
+    def chapter(self):
+        """The one the visitor is in, None after the last."""
+        for chapter in self.chapters:
+            if not self._had(chapter.name, self.solved):
+                return chapter
+        return None
+
+    def once(self, key):
+        """True the first time for this visitor."""
+        if self._had(key, self.told):
+            return False
+        self._note(key, self.told)
+        return True
+
+    def done(self):
+        """The current chapter is solved."""
+        chapter = self.chapter
+        self._note(chapter.name, self.solved)
+        chapter.success()
+        if self.chapter:
+            self.chapter.start()
 
     def start(self):
         self._clear()
@@ -101,7 +122,8 @@ class Game:
     def reset(self):
         """Make room for the next visitor, without printing a new welcome yet."""
         self._clear()
-        self._lamps(False)
+        for n in LAMPS:
+            self.led(n, False)
         self.asleep = True
 
     def handle(self, line):
@@ -117,7 +139,7 @@ class Game:
             if typed:  # only arrow keys and the like
                 self.status("red")
             return
-        command, args = words[0], words[1:]
+        command = words[0]
         self.used = True
         if command in BYE:
             self.status("green")
@@ -125,25 +147,38 @@ class Game:
             self.say(t("bye"))
             return
         if self.asked_name:
+            # "hallo" answers the welcome, it is not a name
+            if GREETING.match(command):
+                self.status("red")
+                return
             self.asked_name = False
             # a player who starts with a command skips the question
-            if command not in ("hilfe", "schauen") and not command.startswith("licht"):
+            if command not in ("hilfe", "schauen"):
                 self.status("green")
                 self._greet(line)
                 return
+        self.status(self._command(command, words) or "red")  # no slip for red
+
+    def _command(self, command, words):
+        """The status pixel's color, or None if the line was not understood."""
+        chapter = self.chapter
         if command == "hilfe":
-            self.status("green")
-            self.say(t("help_light" if self.seen_note else "help"))
-        elif command == "schauen":
-            self.status("green")
-            self.seen_note = True
-            self.say(t("look"))
-        elif command.startswith("licht"):
-            # also accept "licht3"
-            number = command[len("licht") :]
-            self._light([number] + args if number else args)
-        else:
-            self.status("red")  # no slip: saves paper
+            self.say(chapter.help() if chapter else t("help"))
+            return "green"
+        if command == "schauen":
+            if chapter:
+                return chapter.look()
+            self.say(t("all_done"))
+            return "green"
+        color = chapter.command(words) if chapter else None
+        if color:
+            return color
+        for earlier in self.chapters:
+            if earlier is chapter:
+                return None
+            color = earlier.after(words)
+            if color:
+                return color
 
     def tag(self, uid):
         """An object was put on the reader. Not typed input: an open name
@@ -151,52 +186,17 @@ class Game:
         if self.asleep:
             self.start()
         self.used = True
-        self.say(t(TAGS.get(uid, "tag_unknown")))
-        # if uid is ``
+        if not (self.chapter and self.chapter.tag(uid)):
+            self.say(t(TAGS.get(uid, "tag_unknown")))
 
     def _greet(self, line):
         name = line.strip()[:NAME_LENGTH]
         self.name = name.casefold()
-        self.solved = self.name in self.solved_by
-        self.warned = self.name in self.warned_names
-        key = "welcome_back" if self.name in self.known_names else "welcome2"
-        if key == "welcome2":
+        if self.name in self.known_names:
+            text = t("welcome_back")
+        else:
             self.effect("flash")
             self.known_names.add(self.name)
             self._save()
-        self.say(t(key).replace("{name}", name))
-
-    def _light(self, args):
-        if len(args) != 1 or args[0] not in [str(n) for n in LAMPS]:
-            self.status("red")
-            return
-        lamp = int(args[0])
-        if self.solved:
-            self.status("green")
-            # only a blink: afterwards the lamps are as before
-            self.say(t("already_solved"))
-            self.effect("blink")
-        elif lamp != GREETING_ORDER[self.greeted]:
-            self.greeted = 0
-            self._lamps(False)
-            self.status("orange")
-            # explained once, after that the pixel is enough
-            if not self.warned:
-                self.warned = True
-                if self.name:
-                    self.warned_names.add(self.name)
-                    self._save()
-                self.say(t("scared"))
-        else:
-            self.status("green")
-            self.led(lamp, True)
-            self.greeted += 1
-            self.sound("rascheln")
-            # the lit lamp is answer enough until all four are awake
-            if self.greeted == len(GREETING_ORDER):
-                self.solved = True
-                if self.name:
-                    self.solved_by.add(self.name)
-                    self._save()
-                self.sound("de_gold")
-                self.say(t("solved"))
+            text = t("welcome.intro")
+        self.say(text.replace("{name}", name))
