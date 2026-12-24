@@ -15,8 +15,8 @@ StartLimitIntervalSec=0
 [Service]
 User=mtb
 # may write to the serial port while it shows the login prompt,
-# use the I2C bus of the RFID reader and the SPI bus of the LEDs
-SupplementaryGroups=tty i2c spi
+# use the I2C bus of the RFID reader and the SPI bus of the LEDs, and print
+SupplementaryGroups=tty i2c spi lp
 WorkingDirectory=/home/mtb/magic-text-box
 ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/game/main.py
 Restart=always
@@ -24,6 +24,8 @@ RestartSec=1
 Environment=LANG=C.UTF-8 TERM=linux PYTHONDONTWRITEBYTECODE=1
 # show the output on the serial console too (no screen needed)
 Environment=MTB_COPY_TO=/dev/ttyS0
+# the receipt printer on USB, see install.sh
+Environment=MTB_PRINTER=/dev/mtb-printer
 # the USB audio card, by its ALSA name
 Environment=MTB_AUDIO=plughw:CARD=Set
 # I2C bus of the RFID reader (/dev/i2c-2)

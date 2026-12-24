@@ -178,9 +178,8 @@ Hardware:
 
 6. Amplifier behind the USB card.
 7. Order missing parts early (holidays): servo. Then wire the lid servo.
-8. Printer, once it arrives: see [hardware.md](hardware.md). Then add the code
-   page and printer codes for the style marks (`game/style.py`). One line in the
-   `look` text gets longer than 56 columns while umlauts are printed as `ue`.
+8. Printer: connect it to the board, see [hardware.md](hardware.md). Then add
+   printer codes for the style marks (`game/style.py`).
 
 ### RFID
 

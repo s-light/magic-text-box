@@ -13,10 +13,10 @@ CUTS = {
     "!!CUTHANG!!": ("- " * 9 + "8< cut, left hanging" + " -" * 9, b"\x1dVB\x00"),
 }
 CUT_MARK = re.compile("(" + "|".join(CUTS) + ")")
-# until the printer's code page is set up
-ASCII = str.maketrans(
-    {"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"}
-)
+# ESC @ resets the printer, ESC SYN 1 selects the compressed font (56 columns)
+PRINTER_SETUP = b"\x1b@\x1b\x16\x01"
+# the printer's code page after a reset
+CODE_PAGE = "cp437"
 
 # mark: (on, off) as ANSI terminal codes. The printer will need its own table.
 ANSI = {
@@ -49,13 +49,13 @@ def plain(text):
 def printer(text):
     """The bytes for one slip on the printer. Styles are left out for now."""
     parts = CUT_MARK.split(text)  # text, mark, text, mark, ..., text
-    data = b""
+    data = PRINTER_SETUP
     for i, part in enumerate(parts):
         if i % 2:
             data += CUTS[part][1]
         else:
-            plain_part = _replace(part, lambda m: m[2]).translate(ASCII)
-            data += plain_part.encode("ascii", "replace")
+            plain_part = _replace(part, lambda m: m[2])
+            data += plain_part.encode(CODE_PAGE, "replace")
     return data + (b"\n" if parts[-1] else b"")
 
 

@@ -9,7 +9,8 @@ class CutTest(unittest.TestCase):
             text = f"**Tsch\u00fcss**\n{mark}\n"
             self.assertIn(line, style.ansi(text))
             self.assertNotIn(mark, style.plain(text))
-            self.assertEqual(style.printer(text), b"Tschuess\n" + command + b"\n\n")
+            self.assertEqual(style.printer(text), 
+                             style.PRINTER_SETUP + b"Tsch\x81ss\n" + command + b"\n\n")
 
 
 if __name__ == "__main__":

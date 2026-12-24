@@ -40,6 +40,12 @@ echo 'SUBSYSTEM=="spidev", GROUP="spi", MODE="0660"' >/etc/udev/rules.d/60-spide
 udevadm control --reload
 udevadm trigger --subsystem-match=spidev --settle
 
+# a fixed name for the receipt printer (USB), writable by the lp group
+echo 'SUBSYSTEM=="usbmisc", ATTRS{idVendor}=="05d9", ATTRS{idProduct}=="a795", GROUP="lp", MODE="0660", SYMLINK+="mtb-printer"' \
+    >/etc/udev/rules.d/60-mtb-printer.rules
+udevadm control --reload
+udevadm trigger --subsystem-match=usbmisc --settle
+
 install -m 644 magic-text-box.service /etc/systemd/system/
 systemctl daemon-reload
 # a new ext4 file system belongs to root; hand it to the game's user

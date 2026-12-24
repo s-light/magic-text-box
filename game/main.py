@@ -32,6 +32,7 @@ lamps = {n: False for n in LAMPS}
 lamps_touched = False
 strip = None  # the real LEDs, if there are any
 POLL_SECONDS = 1  # how often to look for the stick
+PRINT_SECONDS = 5  # longest wait for the printer when the game ends
 VOLUME = "70%"  # of the sound card
 
 
@@ -60,9 +61,32 @@ def show(text):
     copy(text)
 
 
+slips = queue.Queue()
+
+
+def print_slips():
+    """Write the slips to the printer, each one completely. A printer that is
+    busy or out of paper only holds up this thread, not the game."""
+    while True:
+        data = slips.get()
+        if data is None:
+            return
+        try:
+            # no O_CREAT: without a printer there is nothing to write to
+            fd = os.open(os.environ["MTB_PRINTER"], os.O_WRONLY | os.O_APPEND)
+            try:
+                while data:
+                    data = data[os.write(fd, data) :]
+            finally:
+                os.close(fd)
+        except OSError:
+            pass  # the game must go on without it
+
+
 def say(text):
     show(f"\n{style.ansi(text)}\n")
-    send("MTB_PRINTER", style.printer(text))
+    if os.environ.get("MTB_PRINTER"):
+        slips.put(style.printer(text))
 
 
 def led(n, on):
@@ -153,6 +177,8 @@ def main():
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, stop)
     threading.Thread(target=play_sounds, daemon=True).start()
+    printing = threading.Thread(target=print_slips, daemon=True)
+    printing.start()
     device = os.environ.get("MTB_LEDS")
     if device:
         strip = lights.Lights(device)
@@ -192,6 +218,8 @@ def main():
     finally:
         if strip:
             strip.off()
+        slips.put(None)
+        printing.join(PRINT_SECONDS)  # let the last slip come out
 
 
 if __name__ == "__main__":

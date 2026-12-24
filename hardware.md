@@ -1,8 +1,9 @@
 # Hardware
 
-Work in progress. Status 2026-12-23: board, keyboard, USB stick, speaker, RFID
+Work in progress. Status 2026-12-24: board, keyboard, USB stick, speaker, RFID
 reader and APA102 LEDs are in use, and the SD card is read-only; no amplifier,
-servo or printer yet.
+servo yet. The printer has arrived and was
+tested on the laptop.
 Prices, current figures and wiring are unverified unless stated
 otherwise.
 
@@ -11,7 +12,7 @@ otherwise.
 | Part                 | Choice                                                         | State                            |
 | -------------------- | -------------------------------------------------------------- | -------------------------------- |
 | Computer             | Banana Pi BPI-M2 Berry                                         | in use, SD card read-only        |
-| Printer              | CognitiveTPG A799                                              | chosen, not yet received         |
+| Printer              | CognitiveTPG A799                                              | tested on the laptop             |
 | Input                | USB keyboard                                                   | ordinary keyboard for now        |
 | Storage for progress | Small USB stick (ext4)                                         | in use                           |
 | Audio                | USB headphone card and 8 Ohm speaker                           | in use                           |
@@ -76,7 +77,7 @@ Details:
 - The game starts as soon as the file systems and the keyboard layout are ready,
   about 11 s after the kernel starts. It does not wait for the network or the
   stick. A restart takes about 24 s from LEDs off to LEDs on (measured).
-- Until the printer is there, the output is copied to the serial console (CON2,
+- The output is also copied to the serial console (CON2,
   115200 8N1), so no screen is needed. Input stays on the USB keyboard.
 
 ## Read-only SD card
@@ -243,7 +244,10 @@ The game uses the reader if `MTB_RFID` holds the bus number (set in
   phenol-free rolls.
 - Two-colour printing needs special paper; plan on one colour.
 - 44 columns in the standard font, 56 in the compressed one. The texts are
-  written for 56, so the printer has to be set to compressed.
+  written for 56: the game selects compressed for each slip (`ESC SYN 1` or
+  `ESC ! 1` work; `ESC M 1` does not).
+- Settings on our unit: USB in "Printer Class" mode, printer mode "Native".
+- Umlauts and sharp s print correctly as code page 437.
 - About 2 kg, so the station stays in one place.
 - Programming guide: <https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html>
 
@@ -252,17 +256,21 @@ The game uses the reader if `MTB_RFID` holds the bus number (set in
 In the texts, `!!CUT!!` cuts the slip off (`GS V 65 0`) and `!!CUTHANG!!` leaves
 it hanging by a small strip (`GS V 66 0`); both feed to the knife first (from the
 programming guide). A terminal shows a cutting line. With `MTB_PRINTER` set to
-the printer's device, the slips are printed there. Not tried on the printer.
+the printer's device, the slips are printed there. The full cut works on the
+printer; the partial cut is not tried yet.
 
-### First steps when it arrives
+### Printing from the laptop
 
-1. Check the DB9 gender and the contents (power supply).
-2. Print the configuration slip from the printer menu (see the user guide). It
-   lists the serial settings such as baud rate.
-3. Check the USB mode ("Native" or "Printer Class") and try printing over USB
-   first.
-4. Print a test slip containing the German umlauts and sharp s. Until the code
-   page is set up, write ae, oe, ue, ss.
+The printer shows up as `/dev/usb/lp0` (or `lp1`). Your user needs the `lp`
+group, once: `sudo usermod -aG lp $USER`, then log in again. Then:
+
+    MTB_PRINTER=/dev/usb/lp1 python3 game/main.py
+
+### Printer on the board
+
+Not tried yet. `board/install.sh` adds a `udev` rule that names the printer
+`/dev/mtb-printer`, and the service uses the `lp` group. After `board/deploy.sh`,
+run `install.sh` (on a locked card, `board/readwrite.sh` first).
 
 ## Serial connection (fallback if USB does not work out)
 
@@ -313,6 +321,7 @@ straight versus null-modem cable.
 
 - [x] Pick the board and boot it once
 - [x] USB stick
+- [ ] Printer on the board; try the partial cut
 - [ ] SD card and power supply for the final build
 - [x] RFID reader, three test tags
 - [ ] Hide the artifacts and give the tags a purpose

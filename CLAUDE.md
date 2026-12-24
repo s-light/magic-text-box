@@ -17,11 +17,11 @@ and its logbook. The box is the station, the printer is the logbook. Friendly
 fantasy, warm and a bit mysterious, never scary. Only the owner's own ideas, no
 existing book or author world.
 
-Status (2026-12-23): the first puzzle runs on the board at boot, with saved
+Status (2026-12-24): the first puzzle runs on the board at boot, with saved
 progress and sound, and an RFID reader (PN532) reacts to three tags. APA102 LEDs:
 four lamps that fade (also shown as text) and a fifth that breathes. The board's
-SD card is read-only. There is no lid servo yet; the printer is chosen but not
-yet received.
+SD card is read-only. There is no lid servo yet; the printer works on the
+laptop and is not yet connected to the board.
 
 ## Privacy
 
