@@ -173,7 +173,9 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - Fallback without fine soldering: 74HCT125 in DIL (on hand), supplied with 5 V.
 - Feed the LEDs from the 5 V supply, not through the board. Up to 60 mA per LED
   at full white (30 LEDs: up to 1.8 A).
-- The game uses five LEDs: four lamps and the breathing one.
+- The game uses five LEDs: four lamps and the breathing one. It writes 100
+  (`PIXELS` in `game/lights.py`), so that the rest of the connected strip (74 LEDs)
+  is dark.
 - SPI is set up by `board/install.sh`, followed by a reboot: it enables the
   `spi-spidev0` overlay and lets the `spi` group write to `/dev/spidev0.0`.
   That overlay limits the clock to 1 MHz, which is plenty.
@@ -256,8 +258,8 @@ The game uses the reader if `MTB_RFID` holds the bus number (set in
 In the texts, `!!CUT!!` cuts the slip off (`GS V 65 0`) and `!!CUTHANG!!` leaves
 it hanging by a small strip (`GS V 66 0`); both feed to the knife first (from the
 programming guide). A terminal shows a cutting line. With `MTB_PRINTER` set to
-the printer's device, the slips are printed there. The full cut works on the
-printer; the partial cut is not tried yet.
+the printer's device, the slips are printed there. Both cuts work on the
+printer.
 
 ### Printing from the laptop
 
@@ -321,7 +323,7 @@ straight versus null-modem cable.
 
 - [x] Pick the board and boot it once
 - [x] USB stick
-- [ ] Printer on the board; try the partial cut
+- [ ] Printer on the board
 - [ ] SD card and power supply for the final build
 - [x] RFID reader, three test tags
 - [ ] Hide the artifacts and give the tags a purpose

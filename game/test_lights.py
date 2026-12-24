@@ -46,8 +46,9 @@ class LightsTest(unittest.TestCase):
             strip.lamp(1, True)
             strip.start()
             strip.off()
-            colors = path.read_bytes()[4:24]
-            self.assertEqual([colors[i + 1 : i + 4] for i in range(0, 20, 4)], [bytes(3)] * 5)
+            colors = path.read_bytes()[4 : 4 + 4 * lights.PIXELS]
+            self.assertEqual([colors[i + 1 : i + 4] for i in range(0, len(colors), 4)],
+                             [bytes(3)] * lights.PIXELS)
 
 
 if __name__ == "__main__":

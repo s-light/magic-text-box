@@ -23,6 +23,8 @@ HEART_SECONDS = 5  # one breath
 FADE_SECONDS = 0.6  # a lamp going on or off
 FRAME_SECONDS = 0.03
 LAMPS = 4
+# more than are connected (74), so that every LED on the strip gets switched off
+PIXELS = 100
 EFFECT_FADE_SECONDS = 0.15  # effects are quicker than a lamp going on or off
 # name: (seconds, level of all four lamps), then each lamp is as before
 EFFECTS = {
@@ -56,7 +58,7 @@ class Pixels(PixelBuf):
 
 class Lights:
     def __init__(self, path):
-        self.pixels = Pixels(path, LAMPS + 1)
+        self.pixels = Pixels(path, PIXELS)
         self.heart = Pulse(
             PixelSubset(self.pixels, LAMPS, LAMPS + 1),
             speed=FRAME_SECONDS,
