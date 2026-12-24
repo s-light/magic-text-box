@@ -133,3 +133,20 @@ bye = """
 ich freue mich wenn du mal wieder vorbei schaust :-)
 !!CUT!!
 """
+
+
+format_test = """
+Normal Text.
+**bold**
+//italic//   
+__underline__   
+~~strike through~~
+^^tall^^   
+##white on black##
+{ name } is replaced by the player's name.
+{ name } = {name}
+cut, but leave it hanging
+!!CUTHANG!!
+cut the paper off here
+!!CUT!!
+"""

@@ -14,6 +14,7 @@ BYE = ("tschüss", "tschüß", "tschuess", "tschau", "leave", "bye", "close", "e
 
 # tag number: its text in the language file
 TAGS = {
+    "C4439E04": "format_test",
     "6CECA204": "tag_gold",
     "6C2CA304": "tag_artifact",
     "793EA204": "tag_not_useful",
@@ -116,6 +117,7 @@ class Game:
             self.start()
         self.used = True
         self.say(t(TAGS.get(uid, "tag_unknown")))
+        # if uid is ``
 
     def _greet(self, line):
         # no control characters: they could steer the printer or terminal

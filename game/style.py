@@ -18,7 +18,13 @@ PRINTER_SETUP = b"\x1b@\x1b\x16\x01"
 # the printer's code page after a reset
 CODE_PAGE = "cp437"
 
-# mark: (on, off) as ANSI terminal codes. The printer will need its own table.
+# The print head sits low in the printer: after an answer the paper is fed on,
+# so that its last line can be read. In dots, 8 to a millimeter; "ESC J n"
+# takes at most 255. The cutter is 144 dots above the head.
+FEED_DOTS = 140
+FEED = b"\x1bJ" + bytes([FEED_DOTS])
+
+# mark: (on, off) as ANSI terminal codes
 ANSI = {
     "**": ("1", "22"),  # bold
     "//": ("3", "23"),  # italic
@@ -26,6 +32,16 @@ ANSI = {
     "~~": ("9", "29"),  # strike through
     "^^": ("1", "22"),  # tall: terminals cannot, so bold
     "##": ("7", "27"),  # white on black
+}
+# mark: (on, off) as ESC/POS commands. The A799 cannot strike through, so
+# "~~" prints as plain text.
+ESCPOS = {
+    "**": (b"\x1bE\x01", b"\x1bE\x00"),  # bold
+    "//": (b"\x1bI\x01", b"\x1bI\x00"),  # italic
+    "__": (b"\x1b-\x01", b"\x1b-\x00"),  # underline
+    "~~": (b"", b""),
+    "^^": (b"\x1d!\x01", b"\x1d!\x00"),  # tall: double height, same width
+    "##": (b"\x1dB\x01", b"\x1dB\x00"),  # white on black
 }
 # a pair on one line; a single mark stays visible as it is
 PAIR = re.compile(r"(\*\*|//|__|~~|\^\^|##)(.+?)\1")
@@ -47,16 +63,23 @@ def plain(text):
 
 
 def printer(text):
-    """The bytes for one slip on the printer. Styles are left out for now."""
+    """The bytes for one slip on the printer."""
+
+    def render(m):
+        on, off = ESCPOS[m[1]]
+        return on.decode("ascii") + m[2] + off.decode("ascii")
+
     parts = CUT_MARK.split(text)  # text, mark, text, mark, ..., text
     data = PRINTER_SETUP
     for i, part in enumerate(parts):
         if i % 2:
             data += CUTS[part][1]
         else:
-            plain_part = _replace(part, lambda m: m[2])
-            data += plain_part.encode(CODE_PAGE, "replace")
-    return data + (b"\n" if parts[-1] else b"")
+            data += _replace(part, render).encode(CODE_PAGE, "replace")
+    # a cut feeds by itself, and nothing but line ends may follow it
+    if len(parts) > 1 and not parts[-1].strip():
+        return data[: len(data) - len(parts[-1])]
+    return data + b"\n" + FEED
 
 
 def ansi(text):

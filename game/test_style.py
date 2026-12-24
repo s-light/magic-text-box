@@ -10,7 +10,25 @@ class CutTest(unittest.TestCase):
             self.assertIn(line, style.ansi(text))
             self.assertNotIn(mark, style.plain(text))
             self.assertEqual(style.printer(text), 
-                             style.PRINTER_SETUP + b"Tsch\x81ss\n" + command + b"\n\n")
+                             style.PRINTER_SETUP
+                             + b"\x1bE\x01Tsch\x81ss\x1bE\x00\n" + command)
+
+
+class PrinterStyleTest(unittest.TestCase):
+    def test_every_mark_becomes_its_commands(self):
+        for mark, (on, off) in style.ESCPOS.items():
+            self.assertEqual(style.printer(f"a {mark}b{mark} c"),
+                             style.PRINTER_SETUP + b"a " + on + b"b" + off + b" c\n" + style.FEED)
+
+    def test_styles_inside_styles(self):
+        bold, tall = style.ESCPOS["**"], style.ESCPOS["^^"]
+        self.assertEqual(style.printer("**^^a^^**"),
+                         style.PRINTER_SETUP + bold[0] + tall[0] + b"a"
+                         + tall[1] + bold[1] + b"\n" + style.FEED)
+
+    def test_an_answer_is_fed_into_view_unless_it_ends_with_a_cut(self):
+        self.assertTrue(style.printer("eins\n").endswith(b"eins\n\n" + style.FEED))
+        self.assertNotIn(style.FEED, style.printer("eins\n!!CUT!!\n"))
 
 
 if __name__ == "__main__":

@@ -253,6 +253,21 @@ The game uses the reader if `MTB_RFID` holds the bus number (set in
 - About 2 kg, so the station stays in one place.
 - Programming guide: <https://docplayer.net/14310681-Programming-guide-a799-two-color-thermal-receipt-printer-includes-tpg-logoez-colorization-information.html>
 
+### Styles
+
+The style marks in the texts print as `ESC E` (bold), `ESC I` (italic), `ESC -`
+(underline), `GS !` (tall: double height) and `GS B` (white on black), taken from
+the [A799 manual](https://www.manualsdir.com/manuals/334287/cognitivetpg-a799.html?page=51).
+The printer has no strike-through, so `~~` prints as plain text.
+
+### Feed after an answer
+
+The print head sits low in the printer, so the newest lines are hidden. After
+each answer the paper is fed on with `ESC J` (`FEED_DOTS` in `game/style.py`,
+140 dots = 17.5 mm, tuned on the printer). The manual gives 144 dots (18 mm) from
+the head to the cut edge. No reverse feed turned up in the manual, so the strip
+stays blank. A cut feeds by itself and gets no extra feed.
+
 ### Cutting
 
 In the texts, `!!CUT!!` cuts the slip off (`GS V 65 0`) and `!!CUTHANG!!` leaves
