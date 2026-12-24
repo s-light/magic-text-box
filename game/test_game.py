@@ -19,14 +19,17 @@ class RestoreTest(unittest.TestCase):
         game.restore({"names": ["old"], "solved_by": ["old"]})
         self.assertTrue(game.solved)
         self.assertEqual(lit, {})  # the lamps stay dark
-        self.assertEqual(saved, [{"names": ["new", "old"], "solved_by": ["old"]}])
+        self.assertEqual(saved, [{"names": ["new", "old"], "solved_by": ["old"], "warned": []}])
 
 
 class GameTest(unittest.TestCase):
     def setUp(self):
         self.said = []
         self.lamps = {}
-        self.game = Game(self.said.append, self.lamps.__setitem__)
+        self.pixel = []
+        self.game = Game(
+            self.said.append, self.lamps.__setitem__, status=self.pixel.append
+        )
 
     def play(self, *lines):
         for line in lines:
@@ -60,11 +63,37 @@ class GameTest(unittest.TestCase):
         game.reset()
         self.assertEqual(self.lamps, {1: False, 2: False, 3: False, 4: False})
 
+    def test_bad_input_lights_red_and_prints_nothing(self):
+        self.play("xyz", "licht 9", "licht", "\x1b[A")
+        self.assertEqual(self.said, [])
+        self.assertEqual(self.pixel, ["red"] * 4)
+        self.play("")  # just Enter: nothing to judge
+        self.assertEqual(len(self.pixel), 4)
+
+    def test_greeting_a_lamp_prints_nothing(self):
+        self.play("licht 4", "licht 1", "licht 3")
+        self.assertEqual(self.said, [])
+        self.assertEqual(self.pixel, ["green"] * 3)
+        self.play("licht 4")  # wrong order
+        self.assertEqual(self.said, [t("scared")])
+        self.assertEqual(self.pixel[-1], "orange")
+
+    def test_husch_is_printed_once_per_name(self):
+        self.game.start()
+        self.play("Kim", "licht 1", "licht 1")
+        self.assertEqual(self.said.count(t("scared")), 1)
+        self.assertEqual(self.pixel[-2:], ["orange", "orange"])
+        self.play("tschüss", "", "kim", "licht 1")
+        self.assertEqual(self.said.count(t("scared")), 1)
+        self.play("tschüss", "", "Alex", "licht 1")
+        self.assertEqual(self.said.count(t("scared")), 2)
+
     def test_each_name_solves_for_itself(self):
         self.game.start()
         self.play("Kim", "licht 4", "licht 1", "licht 3", "licht 2", "tschüss")
         self.play("", "Alex", "licht 4")
-        self.assertEqual(self.said[-1], t("greeted"))
+        self.assertTrue(self.lamps[4])
+        self.assertEqual(self.game.greeted, 1)
         self.play("tschüss", "", "KIM", "licht 4")
         self.assertEqual(self.said[-1], t("already_solved"))
 
@@ -72,7 +101,7 @@ class GameTest(unittest.TestCase):
         self.game.start()
         self.play("hilfe", "licht 4", "licht 1", "licht 3", "licht 2", "tschüss")
         self.play("", "hilfe", "licht 4")
-        self.assertEqual(self.said[-1], t("greeted"))
+        self.assertEqual(self.game.greeted, 1)
 
     def test_keys_are_not_a_name(self):
         self.game.start()
@@ -114,7 +143,8 @@ class GameTest(unittest.TestCase):
         self.game.start()
         self.play("", "Kim", "Kim")
         greeting = t("welcome2").replace("{name}", "Kim")
-        self.assertEqual(self.said, [self.first_welcome(), greeting, t("unknown")])
+        self.assertEqual(self.said, [self.first_welcome(), greeting])
+        self.assertEqual(self.pixel, ["green", "red"])
 
     def test_tag_is_not_taken_as_the_name(self):
         self.game.start()
@@ -185,6 +215,10 @@ class GameTest(unittest.TestCase):
         self.play("")
         self.assertFalse(self.game.used)
         self.play("Kim")
+        self.assertTrue(self.game.used)
+        self.play("tschüss")
+        self.assertFalse(self.game.used)
+        self.play("")  # wakes the station
         self.assertTrue(self.game.used)
 
     def test_lines_fit_the_slip(self):

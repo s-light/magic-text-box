@@ -10,6 +10,7 @@
 #   __underline__   
 #   ^^tall^^   
 #   ##white on black##
+#   §§secret script§§  on a line of its own, 15 characters per printed line
 # {name} is replaced by the player's name.
 #   !!CUT!!       cut the paper off here
 #   !!CUTHANG!!   cut, but leave it hanging
@@ -80,17 +81,9 @@ Das Schüchterne zuletzt."
 Zum Grüßen:  LICHT 2
 """
 
-greeted = """
-Etwas raschelt. Weiter.
-"""
-
 scared = """
 Husch! Alle Lampen aus die Wesen verstecken sich.
 Versuch es noch einmal..
-"""
-
-no_such_lamp = """
-Es gibt die Lampen 1 bis 4.
 """
 
 solved = """
@@ -123,11 +116,6 @@ tag_unknown = """
 Dieses Ding ist mir noch unbekannt.
 """
 
-unknown = """
-Das verstehe ich nicht.
-Probier:  HILFE
-"""
-
 bye = """
 ich freue mich wenn du mal wieder vorbei schaust :-)
 !!CUT!!
@@ -141,6 +129,9 @@ Normal Text.
 __underline__   
 ^^tall^^   
 ##white on black##
+secret script:
+§§abcdefghijklmnopqrstuvwxyz 0123456789§§
+§§Äpfel, Öl & Füße: mystic world.§§
 { name } is replaced by the player's name.
 { name } = {name}
 cut, but leave it hanging

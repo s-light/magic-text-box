@@ -30,6 +30,20 @@ class PrinterStyleTest(unittest.TestCase):
         self.assertTrue(style.printer("eins\n").endswith(b"eins\n\n" + style.FEED))
         self.assertNotIn(style.FEED, style.printer("eins\n!!CUT!!\n"))
 
+    def test_script_lines_are_defined_wrapped_and_switched_back(self):
+        data = style.printer("§§Abcdefgh ijklmnop§§\nzu")
+        define = b"\x1f&" + bytes([style.FONT["height"]]) + b"aa"
+        self.assertIn(define, data)
+        self.assertNotIn(b"\x1f&@zz", data)  # only what the slip needs
+        self.assertIn(b"\x1b%\x01abcdefgh\nijklmnop\n\x1b%\x00zu\n", data)
+        self.assertEqual(style.plain("§§Geheim§§"), "Geheim")
+        self.assertEqual(style.ansi("§§Geheim§§"), "Geheim")
+
+    def test_every_script_character_has_all_its_dots(self):
+        size = style.FONT["width"] * style.FONT["height"] // 8
+        for glyph in style.FONT["glyphs"].values():
+            self.assertEqual(len(bytes.fromhex(glyph)), size)
+
 
 if __name__ == "__main__":
     unittest.main()

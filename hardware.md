@@ -173,7 +173,9 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - Fallback without fine soldering: 74HCT125 in DIL (on hand), supplied with 5 V.
 - Feed the LEDs from the 5 V supply, not through the board. Up to 60 mA per LED
   at full white (30 LEDs: up to 1.8 A).
-- The game uses five LEDs: four lamps and the breathing one. It writes 100
+- The game uses six LEDs: four lamps, the breathing one and LED 6 as the status
+  pixel at the keyboard (green: understood, red: not understood, both for
+  3 s; orange, blinking 3 times: wrong lamp), with a written note beside it. It is not built yet. It writes 100
   (`PIXELS` in `game/lights.py`), so that the rest of the connected strip (74 LEDs)
   is dark.
 - SPI is set up by `board/install.sh`, followed by a reboot: it enables the
@@ -184,6 +186,7 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - Software: `game/lights.py` draws on the SPI device named in `MTB_LEDS` (set in
   `board/magic-text-box.service`) with Adafruit's CircuitPython animation
   library (`game/vendor/`). LEDs 1 to 4 are the lamps and fade; LED 5 breathes
+  (very dimly while no visitor is there)
   to show that the box is alive. The game switches all of them off when it is
   stopped, so also before a shutdown or reboot. Colours and times are at the top of the file,
   brightness in `game/apa102.py`. The text lamps are still shown.
@@ -279,6 +282,17 @@ The style marks in the texts print as `ESC E` (bold), `ESC I` (italic), `ESC -`
 (underline), `GS !` (tall: double height) and `GS B` (white on black), taken from
 the [A799 manual](https://www.manualsdir.com/manuals/334287/cognitivetpg-a799.html?page=51).
 The printer has no strike-through, so `~~` prints as plain text.
+
+### Script font
+
+`§§text§§` on a line of its own prints in the owner's script font: 36 × 64 dots,
+15 characters per line. The characters are sent with each slip that uses them
+(`1F 26`, then `ESC %`). After a change to the font, on the laptop:
+
+    python3 hw/generate-font.py path/to/s-light_mystic_worlds.otf
+
+It has one case only, `i` and `j` look the same on purpose, and it has no `?` or
+`!` (those print in the printer's own font).
 
 ### Feed after an answer
 

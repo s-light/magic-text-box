@@ -110,6 +110,12 @@ def effect(name):
         strip.effect(name)
 
 
+def status(color):
+    show(f"[status: {color}]")
+    if strip:
+        strip.status(color)
+
+
 sounds = queue.Queue()
 
 
@@ -189,10 +195,12 @@ def main():
     path = os.environ.get("MTB_PROGRESS")
     if path:
         stick = storage.Stick(path)
-        game = Game(say, led, save=stick.save, sound=sound, effect=effect)
+        game = Game(
+            say, led, save=stick.save, sound=sound, effect=effect, status=status
+        )
         tick = lambda: stick.poll(game.restore)
     else:
-        game = Game(say, led, sound=sound, effect=effect)
+        game = Game(say, led, sound=sound, effect=effect, status=status)
         tick = lambda: None
     tick()  # already there: the welcome knows about earlier visitors
     bus = os.environ.get("MTB_RFID")
@@ -200,6 +208,8 @@ def main():
     game.start()
     try:
         while True:
+            if strip:
+                strip.visitor(game.used)
             # only a station that was used has something to forget
             event = wait_for_input(IDLE_SECONDS if game.used else None, reader, tick)
             if event is None:

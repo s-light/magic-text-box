@@ -38,6 +38,25 @@ class LightsTest(unittest.TestCase):
             self.assertNotEqual(min(seen), max(seen), name)
             self.assertEqual(strip.level, [1.0, 0.0, 0.0, 0.0], name)
 
+    def test_breathes_dimly_while_nobody_is_there(self):
+        strip = lights.Lights("unused")
+        self.assertEqual(strip.heart.max_intensity, lights.HEART_IDLE[1])
+        strip.visitor(True)
+        self.assertEqual(strip.heart.max_intensity, lights.HEART_AWAKE[1])
+        strip.visitor(False)
+        self.assertEqual(strip.heart.min_intensity, lights.HEART_IDLE[0])
+
+    def test_status_pixel_blinks_three_times_and_stays_dark(self):
+        strip = lights.Lights("unused")
+        strip.pixels.show = lambda: None
+        strip.status("orange")
+        seen = []
+        for _ in range(100):
+            strip.step()
+            seen.append(tuple(strip.pixels[lights.STATUS_PIXEL]))
+        changes = [c for before, c in zip([lights.DARK] + seen, seen) if c != before]
+        self.assertEqual(changes, [lights.ORANGE, lights.DARK] * 3)
+
     def test_off_leaves_every_led_dark(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "spi"

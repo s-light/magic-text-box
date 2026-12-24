@@ -1,6 +1,7 @@
 """The lights on the APA102 strip (hardware code), drawn in the background.
 
-LEDs 1 to 4 are the lamps and fade in and out. LED 5 breathes: the box is alive.
+LEDs 1 to 4 are the lamps and fade in and out. LED 5 breathes: the box is alive, very dimly while nobody is there.
+LED 6 sits at the keyboard and shows for a moment whether a line was understood.
 Effects come from Adafruit's CircuitPython animation library (vendor/).
 """
 
@@ -20,9 +21,20 @@ import apa102  # noqa: E402
 LAMP_COLOR = (255, 140, 20)  # warm yellow: red, green, blue
 HEART_COLOR = (20, 200, 160)  # sea green
 HEART_SECONDS = 5  # one breath
+# (lowest, highest) brightness of a breath, 0 to 1
+HEART_AWAKE = (0.05, 1.0)
+HEART_IDLE = (0.01, 0.06)
 FADE_SECONDS = 0.6  # a lamp going on or off
 FRAME_SECONDS = 0.03
 LAMPS = 4
+STATUS_PIXEL = 5  # index: LED 6
+GREEN, RED, ORANGE, DARK = (0, 255, 0), (255, 0, 0), (255, 70, 0), (0, 0, 0)
+# name: (seconds, color), one after the other, then dark
+STATUS = {
+    "green": ((3, GREEN),),
+    "red": ((3, RED),),
+    "orange": ((0.3, ORANGE), (0.3, DARK)) * 3,
+}
 # more than are connected (74), so that every LED on the strip gets switched off
 PIXELS = 100
 EFFECT_FADE_SECONDS = 0.15  # effects are quicker than a lamp going on or off
@@ -64,17 +76,30 @@ class Lights:
             speed=FRAME_SECONDS,
             color=HEART_COLOR,
             period=HEART_SECONDS,
-            min_intensity=0.05,
+            min_intensity=HEART_IDLE[0],
+            max_intensity=HEART_IDLE[1],
         )
         self.target = [0.0] * LAMPS
         self.level = [0.0] * LAMPS
         self.frames = []  # the rest of the running effect, a level per frame
+        self.blinks = []  # status pixel: a color per frame still to show
         self.stopping = threading.Event()
         self.thread = None
 
     def lamp(self, n, on):
         """Lamp 1 is the first LED of the strip."""
         self.target[n - 1] = 1.0 if on else 0.0
+
+    def visitor(self, here):
+        heart = HEART_AWAKE if here else HEART_IDLE
+        self.heart.min_intensity, self.heart.max_intensity = heart
+
+    def status(self, name):
+        self.blinks = [
+            color
+            for seconds, color in STATUS[name]
+            for _ in range(round(seconds / FRAME_SECONDS))
+        ]
 
     def effect(self, name):
         self.frames = [
@@ -97,6 +122,8 @@ class Lights:
             level += max(-change, min(change, target - level))
             self.level[i] = level
             self.pixels[i] = tuple(int(part * level) for part in LAMP_COLOR)
+        blinks = self.blinks  # status() may replace the list meanwhile
+        self.pixels[STATUS_PIXEL] = blinks.pop(0) if blinks else DARK
         self.heart.animate(show=False)
         self.pixels.show()
 
