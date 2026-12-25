@@ -33,8 +33,7 @@ wer ist da?
 # for a name the station has heard before
 welcome_back = """
 ah, {name}! schön, dass du wieder da bist.
-
-Probier:  HILFE
+Probier:  **schauen**
 """
 
 help = """

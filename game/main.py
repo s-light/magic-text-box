@@ -56,9 +56,20 @@ def show(text):
     copy(text)
 
 
+page = []  # what the game has said since the last slip
+
+
 def say(text):
     show(f"\n{style.ansi(text)}\n")
-    printer.slip(style.printer(text))
+    page.append(text)
+
+
+def print_page():
+    """Everything one input led to goes on one slip: fed into view once, with
+    no gap in between."""
+    if page:
+        printer.slip(style.printer("\n".join(page)))
+        page.clear()
 
 
 def led(n, on):
@@ -179,6 +190,7 @@ def main():
     game.start()
     try:
         while True:
+            print_page()
             if strip:
                 strip.visitor(game.used)
             # only a station that was used has something to forget
@@ -210,6 +222,7 @@ def main():
     finally:
         if strip:
             strip.off()
+        print_page()
         printer.stop()
 
 
