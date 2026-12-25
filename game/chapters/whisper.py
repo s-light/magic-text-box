@@ -19,3 +19,6 @@ class Whisper(Chapter):
         self.game.say(t("tag_gold"))
         self.game.done()
         return True
+
+    def success(self):
+        self.game.effect("blink")

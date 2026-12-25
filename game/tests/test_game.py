@@ -65,8 +65,9 @@ class GameTest(unittest.TestCase):
         game.start()
         game.handle("kim")
         self.assertEqual(game.chapter.name, "whisper")
-        game.handle("hallo 2")
-        self.assertEqual(self.said[-1], t("greeting.already_solved"))
+        said = len(self.said)
+        game.handle("hallo 2")  # only a blink, no slip
+        self.assertEqual(len(self.said), said)
         self.assertEqual(self.lamps, {})
         game.reset()
         self.assertEqual(self.lamps, {1: False, 2: False, 3: False, 4: False})
@@ -145,7 +146,7 @@ class GameTest(unittest.TestCase):
         self.play("Kim", "tschüss", "", "kim")
         self.assertEqual(effects, ["flash"])
         self.play("schauen", "hallo 4", "hallo 1", "hallo 3", "hallo 2", "hallo 1")
-        self.assertEqual(effects, ["flash", "blink"])
+        self.assertEqual(effects, ["flash", "blink", "blink"])
         self.assertEqual(sounds[-1], "de_gold")
 
     def test_every_sound_has_its_file(self):
@@ -235,7 +236,7 @@ class GameTest(unittest.TestCase):
     def test_the_gold_solves_the_whisper(self):
         self.to_greeting()
         self.play("hallo 4", "hallo 1", "hallo 3", "hallo 2")
-        self.assertEqual(self.said, [t("greeting.success"), t("whisper.hint")])
+        self.assertEqual(self.said, [t("whisper.hint")])
         self.game.tag("04AABBCC")
         self.assertEqual(self.game.chapter.name, "whisper")
         self.game.tag("6CECA204")

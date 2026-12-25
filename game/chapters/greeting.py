@@ -54,12 +54,13 @@ class Greeting(Chapter):
         return "green"
 
     def success(self):
-        self.game.say(self.t("success"))
+        # self.game.say(self.t("success"))
+        self.game.effect("blink")
 
     def after(self, words):
         if lamp_of(words)[1] is None:
             return None
         # only a blink: afterwards the lamps are as before
-        self.game.say(self.t("already_solved"))
+        # self.game.say(self.t("already_solved"))
         self.game.effect("blink")
         return "green"

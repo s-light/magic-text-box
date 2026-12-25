@@ -5,11 +5,9 @@ intro = """
 Willkommen in dieser etwas 
 magischen Welt {name}!
 
-schau mal da hat was geblitzt.
+schau mal da hat was //geblitzt//.
 mir scheint meine Bewohner sind noch da!
-
 Die Wesen hier sind scheu und freundlich. 
 Sie mögen Geduld und gute Fragen.
-
-Probier:  HILFE
+Probier:  **schauen**
 """
