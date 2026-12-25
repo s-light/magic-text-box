@@ -2,7 +2,6 @@ import unittest
 from pathlib import Path
 
 import style
-from chapters import CHAPTERS
 from chapters.pixels import CELLS
 from game import NAME_LENGTH, TAGS, Game
 from texts import TEXT, t
@@ -115,7 +114,7 @@ class GameTest(unittest.TestCase):
     def test_every_greeting_word_greets(self):
         self.to_greeting()
         self.play("hi 4", "HELLO1", "Hallo 3", "wesen2")
-        self.assertEqual(self.said[-1], t("whisper.hint"))
+        self.assertEqual(self.game.chapter.name, "whisper")
 
     def test_a_greeting_is_not_a_name(self):
         self.game.start()
@@ -205,7 +204,7 @@ class GameTest(unittest.TestCase):
     def test_solve(self):
         self.to_greeting()
         self.play("licht 4", "LICHT 1", "licht3", "  licht  2 ")
-        self.assertEqual(self.said[-1], t("whisper.hint"))
+        self.assertEqual(self.game.chapter.name, "whisper")
         self.assertEqual(self.lamps, {1: True, 2: True, 3: True, 4: True})
 
     def test_wrong_lamp_starts_over(self):
@@ -214,7 +213,7 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.said[-1], t("greeting.scared"))
         self.assertFalse(any(self.lamps.values()))
         self.play("licht 4", "licht 1", "licht 3", "licht 2")
-        self.assertEqual(self.said[-1], t("whisper.hint"))
+        self.assertEqual(self.game.chapter.name, "whisper")
 
     def test_bad_input_keeps_progress(self):
         self.to_greeting()
@@ -236,7 +235,7 @@ class GameTest(unittest.TestCase):
     def test_the_gold_solves_the_whisper(self):
         self.to_greeting()
         self.play("hallo 4", "hallo 1", "hallo 3", "hallo 2")
-        self.assertEqual(self.said, [t("whisper.hint")])
+        self.assertEqual(self.said, [])  # the whisper is only heard
         self.game.tag("04AABBCC")
         self.assertEqual(self.game.chapter.name, "whisper")
         self.game.tag("6CECA204")
@@ -244,7 +243,7 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.game.chapter.name, "pixels")
 
     def skip_to(self, name):
-        self.game.visit |= {c.name for c in CHAPTERS[: [c.name for c in CHAPTERS].index(name)]}
+        self.game.skip_to(name)
         return self.game.chapter
 
     def test_pixels_take_the_keys_in_any_order_and_grow(self):

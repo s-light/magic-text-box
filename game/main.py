@@ -9,6 +9,7 @@ If MTB_RFID names an I2C bus number, the PN532 reader on it is used.
 If MTB_KNOB is set, the rotary knob on the GPIO pins is used.
 For testing without the hardware, MTB_SIM lets typed lines stand in for it:
 ":+5" and ":-3" turn the knob, ":push" pushes it, ":6CECA204" is a tag.
+MTB_CHAPTER names the chapter every visitor starts in, to try it out.
 If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 """
 
@@ -96,18 +97,30 @@ def status(color):
         strip.status(color)
 
 
+pattern = []  # matrix frames still to be drawn in the terminal
+
+
 def matrix(frames):
-    for _, cells in frames:
-        if cells:
-            show(
-                "\n".join(
-                    " ".join("*" if 4 * y + x in cells else "." for x in range(4))
-                    for y in range(5)
-                )
-                + "\n"
-            )
+    pattern[:] = frames
     if strip:
         strip.matrix(frames)
+
+
+def draw_matrix():
+    """The pattern in the terminal, in step with the LEDs: each frame drawn over
+    the one before, all dark at the end. Keys typed meanwhile wait their turn."""
+    if not pattern:
+        return
+    up = ""
+    for seconds, cells in pattern + [(0, set())]:
+        rows = (
+            " ".join("*" if 4 * y + x in cells else "." for x in range(4))
+            for y in range(5)
+        )
+        show(up + "\n".join(rows))
+        up = "\x1b[5A"  # back to the first of the five rows
+        time.sleep(seconds)
+    pattern.clear()
 
 
 def wait_for_input(timeout, devices, tick):
@@ -181,6 +194,9 @@ def main():
         )
         tick = lambda: None
     tick()  # already there: the welcome knows about earlier visitors
+    first = os.environ.get("MTB_CHAPTER")
+    if first:
+        game.skip_to(first)
     bus = os.environ.get("MTB_RFID")
     devices = {}  # each with what its get() means
     if bus:
@@ -191,6 +207,7 @@ def main():
     try:
         while True:
             print_page()
+            draw_matrix()
             if strip:
                 strip.visitor(game.used)
             # only a station that was used has something to forget

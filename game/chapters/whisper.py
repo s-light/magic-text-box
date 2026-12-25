@@ -11,7 +11,7 @@ class Whisper(Chapter):
 
     def start(self):
         self.game.sound("de_gold")
-        self.game.say(self.t("hint"))
+        # self.game.say(self.t("hint"))
 
     def tag(self, uid):
         if uid != GOLD:

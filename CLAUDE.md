@@ -68,7 +68,8 @@ from there into tracked files.
 - The rotary knob is hardware code (`hardware/knob.py`); it reaches the game through
   `Game.turn` and `Game.push`.
 - On the laptop, `MTB_SIM=1 python3 game/main.py` takes `:+5`, `:push` and
-  `:<tag number>` as knob and tags.
+  `:<tag number>` as knob and tags; `MTB_CHAPTER=pixels` starts in that
+  chapter.
 - The LEDs are hardware code too (`hardware/lights.py`,
   `hardware/apa102.py`); the game only calls
   `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied

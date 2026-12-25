@@ -51,6 +51,7 @@ class Game:
         self.known_names = set(progress.get("names", []))
         self.solved = set(progress.get("done", []))
         self.told = set(progress.get("told", []))
+        self.skipped = set()  # chapters left out, see skip_to
         self._clear()
 
     def restore(self, progress):
@@ -77,7 +78,7 @@ class Game:
     def _clear(self):
         """Forget the visitor."""
         self.name = None  # also if the visitor skipped the question
-        self.visit = set()  # "chapter" and "key" of this visit
+        self.visit = set(self.skipped)  # "chapter" and "key" of this visit
         self.chapters = [chapter(self) for chapter in CHAPTERS]
         self.asked_name = False  # waiting for the answer
         self.used = False  # a visitor is there: typed something or used a tag
@@ -99,6 +100,12 @@ class Game:
             if not self._had(chapter.name, self.solved):
                 return chapter
         return None
+
+    def skip_to(self, name):
+        """For trying out a chapter: every visitor starts there."""
+        names = [chapter.name for chapter in CHAPTERS]
+        self.skipped = set(names[: names.index(name)])
+        self._clear()
 
     def once(self, key):
         """True the first time for this visitor."""
