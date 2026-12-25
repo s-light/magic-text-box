@@ -1,5 +1,6 @@
 """Pixel memory: pixels light up on a matrix that matches the number pad, the
-visitor types those keys. Every round has one more.
+visitor types those keys. Every round has one more; after a mistake the same
+pattern is shown again.
 
 The chapter only says what to show: matrix() takes (seconds, cells) pairs and
 the hardware does the timing. Cells are numbered row by row from the top left.
@@ -45,34 +46,41 @@ class Pixels(Chapter):
     def help(self):
         return self.t("help")
 
+    def extra(self):
+        """The first round is shown longer, the second a bit: 2, 1, then 0."""
+        return max(0, FIRST + 2 - self.length)
+
     def frames(self):
         cells = {cell for key in self.keys for cell in CELLS[key]}
-        return [(2 + 0.4 * len(self.keys), cells)]
+        return [(2 + 0.4 * len(self.keys) + self.extra(), cells)]
 
     def right(self, typed):
         return sorted(typed) == sorted(self.keys)
 
-    def show(self, pause=0):
+    def next_pattern(self, pause=0):
         self.keys = self.random.sample(sorted(CELLS), self.length)
+        self.show(pause)
+
+    def show(self, pause=0):
         self.game.matrix([(pause, set())] + self.frames())
 
     def command(self, words):
         if words == ["los"]:
-            self.show()
+            self.next_pattern()
             return "green"
         # the German number pad types a comma for the dot
         typed = "".join(words).replace(",", ".")
         if not self.keys or not all(key in CELLS for key in typed):
             return None
         if not self.right(list(typed)):
-            self.show(PAUSE)  # as many pixels, a new pattern
+            self.show(PAUSE)  # the same pattern once more
             return "orange"
         if self.length == self.last:
             self.game.matrix([])
             self.game.done()
         else:
             self.length += 1
-            self.show(PAUSE)
+            self.next_pattern(PAUSE)
         return "green"
 
     def success(self):

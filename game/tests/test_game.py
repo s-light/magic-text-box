@@ -256,14 +256,24 @@ class GameTest(unittest.TestCase):
         self.assertEqual(shown[-1][-1][1], lit)
         self.play("".join(reversed(chapter.keys)).replace(".", ","))
         self.assertEqual((self.pixel[-1], len(chapter.keys)), ("green", 3))
+        keys = list(chapter.keys)
         self.play("".join(chapter.keys[1:]))  # one missing
-        self.assertEqual((self.pixel[-1], len(chapter.keys)), ("orange", 3))
+        self.assertEqual((self.pixel[-1], chapter.keys), ("orange", keys))
+        self.assertEqual(shown[-1][1:], chapter.frames())  # shown again
         self.play("xyz")
         self.assertEqual(self.pixel[-1], "red")
         while self.game.chapter is chapter:
             self.play("".join(chapter.keys))
         self.assertEqual(len(chapter.keys), chapter.last)
         self.assertEqual(self.game.chapter.name, "pixel_order")
+
+    def test_the_first_pixel_rounds_are_shown_longer(self):
+        chapter = self.skip_to("pixels")
+        seconds = []
+        for chapter.length in (2, 3, 4):
+            chapter.next_pattern()
+            seconds.append(round(chapter.frames()[0][0], 1))
+        self.assertEqual(seconds, [4.8, 4.2, 3.6])
 
     def test_pixel_order_wants_the_same_order(self):
         chapter = self.skip_to("pixel_order")

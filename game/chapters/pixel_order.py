@@ -12,7 +12,7 @@ class PixelOrder(Pixels):
     def frames(self):
         frames = []
         for key in self.keys:
-            frames += [(ON, set(CELLS[key])), (OFF, set())]
+            frames += [(ON + 0.2 * self.extra(), set(CELLS[key])), (OFF, set())]
         return frames
 
     def right(self, typed):
