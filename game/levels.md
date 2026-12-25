@@ -1,6 +1,6 @@
-# game / levels
+# game / levels / chapters
 
-this is a collection of game / level ideas
+this is a collection of game / level / chapter ideas
 
 ## Welcome
 
@@ -40,7 +40,7 @@ corresponds to the NumberPad on the keyboard
 - user has to hit the corresponding numberPad keys
 - loop with more and more pixels - maybe up to 10 i guess
 
-## pixel-memory-order
+## pixel-order
 
 4x5 LED Matrix
 corresponds to the NumberPad on the keyboard
@@ -64,7 +64,7 @@ needed hw
 - game idea:
     - tresor code (first x steps in the right direction then y steps in the left, and so on.)
 
-## letter-matching
+## text decipher
 
 use _mystical-world_ font
 
