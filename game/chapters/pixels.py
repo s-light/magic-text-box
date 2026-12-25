@@ -10,9 +10,10 @@ import random
 
 from chapters.base import Chapter
 
-# the number pad as a 4 x 5 matrix; "" has no key that types something
+# the number pad as a 4 x 5 matrix; "" is Enter, which sends the answer
+# "#" is the NumLock key, see board/numlock.map
 KEYPAD = (
-    ("", "/", "*", "-"),
+    ("#", "/", "*", "-"),
     ("7", "8", "9", "+"),
     ("4", "5", "6", "+"),
     ("1", "2", "3", ""),

@@ -1,0 +1,2 @@
+# the NumLock key types "#": NumLock stays on, and the key is a pixel
+keycode 69 = numbersign

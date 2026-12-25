@@ -18,6 +18,8 @@ User=mtb
 # use the I2C bus of the RFID reader and the SPI bus of the LEDs, and print
 SupplementaryGroups=tty i2c spi lp
 WorkingDirectory=/home/mtb/magic-text-box
+# as root: the NumLock key types "#" and leaves NumLock on
+ExecStartPre=-+/usr/bin/loadkeys /home/mtb/magic-text-box/board/numlock.map
 ExecStart=/usr/bin/python3 /home/mtb/magic-text-box/game/main.py
 Restart=always
 RestartSec=1

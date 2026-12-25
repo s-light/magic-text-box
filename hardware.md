@@ -225,8 +225,11 @@ An extra input for one of the levels. Not wired or tried yet. It is in the
 
 4 × 5 pixels for the memory chapters, laid out like the number pad. For now
 these are LED 7 to 26 of the APA102 strip, row by row from the top left
-(`MATRIX_FIRST` in `game/hardware/lights.py`). The matrix is not built yet. NumLock must
-be on.
+(`MATRIX_FIRST` in `game/hardware/lights.py`). The matrix is not built yet, the terminal
+shows the patterns. NumLock is switched on at
+start, and `board/numlock.map` makes its key type `#`, so that it stays on and
+is a pixel too. This needs the installed service (`board/install.sh`); on the
+laptop type `#`.
 
 ## RFID reader: PN532 on I2C
 

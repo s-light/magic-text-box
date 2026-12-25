@@ -16,6 +16,7 @@ If MTB_LEDS names an SPI device, the lamps are lit on the APA102 LEDs there.
 import os
 import select
 import signal
+import subprocess
 import sys
 import time
 
@@ -97,30 +98,31 @@ def status(color):
         strip.status(color)
 
 
-pattern = []  # matrix frames still to be drawn in the terminal
-
-
 def matrix(frames):
-    pattern[:] = frames
+    # left standing in the terminal, to play while the matrix is not built
+    for _, cells in frames:
+        if cells:
+            rows = (
+                " ".join("*" if 4 * y + x in cells else "." for x in range(4))
+                for y in range(5)
+            )
+            show("\n".join(rows) + "\n")
     if strip:
         strip.matrix(frames)
 
 
-def draw_matrix():
-    """The pattern in the terminal, in step with the LEDs: each frame drawn over
-    the one before, all dark at the end. Keys typed meanwhile wait their turn."""
-    if not pattern:
-        return
-    up = ""
-    for seconds, cells in pattern + [(0, set())]:
-        rows = (
-            " ".join("*" if 4 * y + x in cells else "." for x in range(4))
-            for y in range(5)
-        )
-        show(up + "\n".join(rows))
-        up = "\x1b[5A"  # back to the first of the five rows
-        time.sleep(seconds)
-    pattern.clear()
+def visible(line):
+    """Key codes and the like spelled out, to see why a line was refused."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in line)
+
+
+def numlock_on():
+    """The console starts with NumLock off, the number pad then types no digits."""
+    if sys.stdin.isatty():
+        try:
+            subprocess.run(["setleds", "-D", "+num"], stderr=subprocess.DEVNULL)
+        except OSError:
+            pass  # no setleds: the key is pressed by hand
 
 
 def wait_for_input(timeout, devices, tick):
@@ -169,6 +171,7 @@ def main():
     global lamps_touched, strip
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, stop)
+    numlock_on()
     sound.start()
     printer.start()
     device = os.environ.get("MTB_LEDS")
@@ -207,7 +210,6 @@ def main():
     try:
         while True:
             print_page()
-            draw_matrix()
             if strip:
                 strip.visitor(game.used)
             # only a station that was used has something to forget
@@ -229,7 +231,7 @@ def main():
                 copy(f"[tag {value}]")  # to find out the number of a new tag
                 game.tag(value)
             else:
-                copy(f"> {value}")
+                copy(f"> {visible(value)}")
                 game.handle(value)
             if lamps_touched:
                 show_lamps()
