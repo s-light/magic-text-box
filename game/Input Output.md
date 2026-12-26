@@ -61,7 +61,7 @@ on-board real live t2s is slow or sound robotic
 
 status: working
 
-single pixel that pulses slightly to show _box is alive_
+two times 10 pixels, left and right of the status pixels, with a slow _plasma_ to show _box is alive_
 during _standby_ it is very dimm.
 during _active usage_ its bright.
 
@@ -69,7 +69,7 @@ during _active usage_ its bright.
 
 status: working
 
-pixels to show if the current entered keyboard command is
+20 pixels with comets running from the center outward, to show if the current entered keyboard command is
 
 - correct: lights up green
 - wrong: lights up red

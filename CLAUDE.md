@@ -72,7 +72,8 @@ from there into tracked files.
   chapter.
 - The LEDs are hardware code too (`hardware/lights.py`,
   `hardware/apa102.py`); the game only calls
-  `led(n, on)`. Effects use Adafruit's CircuitPython LED libraries, copied
+  `led(n, on)`. The strip's areas are at the top of `lights.py`.
+  It uses Adafruit's CircuitPython `PixelBuf`; the libraries are copied
   unchanged into `game/vendor/`.
 - Saved progress may arrive after the game has started (`storage.Stick`,
   `Game.restore`): the game does not wait for the stick.

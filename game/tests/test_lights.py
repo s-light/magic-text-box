@@ -6,7 +6,7 @@ from hardware import lights
 
 
 class LightsTest(unittest.TestCase):
-    def test_lamp_fades_in_and_the_fifth_led_breathes(self):
+    def test_lamp_fades_in(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "spi"
             path.touch()
@@ -20,8 +20,15 @@ class LightsTest(unittest.TestCase):
             self.assertEqual(strip.level, [1.0, 0.0, 0.0, 0.0])
             data = path.read_bytes()
             red, green, blue = lights.LAMP_COLOR
-            self.assertEqual(data[5:8], bytes((blue, green, red)))
-            self.assertNotEqual(data[21:24], bytes(3))  # LED 5
+            start = 4 + 4 * lights.LAMPS.start + 1  # start frame, LEDs before
+            self.assertEqual(data[start : start + 3], bytes((blue, green, red)))
+
+    def test_areas_do_not_overlap_and_fit_on_the_strip(self):
+        areas = (lights.LIVE_LEFT, lights.STATUS_AREA, lights.LIVE_RIGHT,
+                 lights.MATRIX, lights.LAMPS)
+        used = [i for area in areas for i in area.indices()]
+        self.assertEqual(len(used), len(set(used)))
+        self.assertLess(max(used), lights.PIXELS)
 
     def test_effect_ends_with_the_lamps_as_before(self):
         strip = lights.Lights("unused")
@@ -38,24 +45,38 @@ class LightsTest(unittest.TestCase):
             self.assertNotEqual(min(seen), max(seen), name)
             self.assertEqual(strip.level, [1.0, 0.0, 0.0, 0.0], name)
 
-    def test_breathes_dimly_while_nobody_is_there(self):
-        strip = lights.Lights("unused")
-        self.assertEqual(strip.heart.max_intensity, lights.HEART_IDLE[1])
-        strip.visitor(True)
-        self.assertEqual(strip.heart.max_intensity, lights.HEART_AWAKE[1])
-        strip.visitor(False)
-        self.assertEqual(strip.heart.min_intensity, lights.HEART_IDLE[0])
-
-    def test_status_pixel_blinks_three_times_and_stays_dark(self):
+    def test_plasma_moves_and_is_dim_while_nobody_is_there(self):
         strip = lights.Lights("unused")
         strip.pixels.show = lambda: None
-        strip.status("orange")
+
+        def live():
+            strip.step()
+            return [tuple(strip.pixels[i]) for i in lights.LIVE_LEFT.indices()]
+
+        first = live()
+        self.assertLess(max(map(max, first)), 20)
+        strip.visitor(True)
+        for _ in range(60):
+            awake = live()
+        self.assertGreater(max(map(max, awake)), 40)
+        self.assertNotEqual(awake, live())
+        for i in range(lights.LIVE_LEFT.start):
+            self.assertEqual(tuple(strip.pixels[i]), lights.DARK)
+
+    def test_comets_run_from_the_center_outward_and_end_dark(self):
+        strip = lights.Lights("unused")
+        strip.pixels.show = lambda: None
+        strip.status("green")
         seen = []
         for _ in range(100):
             strip.step()
-            seen.append(tuple(strip.pixels[lights.STATUS_PIXEL]))
-        changes = [c for before, c in zip([lights.DARK] + seen, seen) if c != before]
-        self.assertEqual(changes, [lights.ORANGE, lights.DARK] * 3)
+            seen.append([tuple(strip.pixels[i]) for i in lights.STATUS_AREA.indices()])
+        for frame in seen:
+            self.assertEqual(frame, frame[::-1])
+        lit = [[i for i, c in enumerate(frame) if c != lights.DARK] for frame in seen]
+        self.assertEqual(lit[0], [9, 10])
+        self.assertIn(19, sum(lit, []))
+        self.assertEqual(lit[-1], [])
 
     def test_matrix_frames_run_and_end_dark(self):
         strip = lights.Lights("unused")
@@ -63,10 +84,10 @@ class LightsTest(unittest.TestCase):
         strip.matrix([(lights.FRAME_SECONDS, {1})])
         strip.step()
         self.assertEqual(
-            tuple(strip.pixels[lights.MATRIX_FIRST + 1]), lights.MATRIX_COLOR
+            tuple(strip.pixels[lights.MATRIX.start + 1]), lights.MATRIX_COLOR
         )
         strip.step()
-        self.assertEqual(tuple(strip.pixels[lights.MATRIX_FIRST + 1]), lights.DARK)
+        self.assertEqual(tuple(strip.pixels[lights.MATRIX.start + 1]), lights.DARK)
 
     def test_off_leaves_every_led_dark(self):
         with tempfile.TemporaryDirectory() as folder:

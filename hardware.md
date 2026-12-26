@@ -174,21 +174,32 @@ package (pitch 0.65 mm, needs an adapter board or fine wires).
 - Fallback without fine soldering: 74HCT125 in DIL (on hand), supplied with 5 V.
 - Feed the LEDs from the 5 V supply, not through the board. Up to 60 mA per LED
   at full white (30 LEDs: up to 1.8 A).
-- The game uses six LEDs: four lamps, the breathing one and LED 6 as the status
-  pixel at the keyboard (green: understood, red: not understood, both for
-  3 s; orange, blinking 3 times: wrong lamp), with a written note beside it. It is not built yet. It writes 100
-  (`PIXELS` in `game/hardware/lights.py`), so that the rest of the connected strip (74 LEDs)
-  is dark.
+- The strip is split into areas (start index and length at the top of
+  `game/hardware/lights.py`, index 0 is the first LED):
+
+  | Area       | Index    | Shows                                     |
+  | ---------- | -------- | ----------------------------------------- |
+  | hidden     | 0 to 9   | nothing, not visible to the player        |
+  | live-sign  | 10 to 19 | plasma, very dim while nobody is there    |
+  | status     | 20 to 39 | comets from the center outward            |
+  | live-sign  | 40 to 49 | plasma                                    |
+  | lamps      | 50 to 53 | four lamps that fade (also shown as text) |
+  | matrix     | 54 to 73 | see "Pixel matrix"                        |
+
+- Status: green: understood, red: not understood (three comets each), orange:
+  wrong lamp (three quicker comets). A written note goes beside it, not built
+  yet.
+- The game writes 100 LEDs (`PIXELS`), so that the rest of the connected strip
+  is dark. 74 LEDs are connected now, the areas fill them exactly; more will be
+  added for the matrix later.
 - SPI is set up by `board/install.sh`, followed by a reboot: it enables the
   `spi-spidev0` overlay and lets the `spi` group write to `/dev/spidev0.0`.
   That overlay limits the clock to 1 MHz, which is plenty.
 - The `spi-spidev0` overlay sets no pins, so on its own nothing reaches the
   header. `board/install.sh` therefore also installs `board/spi0-pins.dts`.
 - Software: `game/hardware/lights.py` draws on the SPI device named in `MTB_LEDS` (set in
-  `board/magic-text-box.service`) with Adafruit's CircuitPython animation
-  library (`game/vendor/`). LEDs 1 to 4 are the lamps and fade; LED 5 breathes
-  (very dimly while no visitor is there)
-  to show that the box is alive. The game switches all of them off when it is
+  `board/magic-text-box.service`) with Adafruit's CircuitPython
+  `PixelBuf` (`game/vendor/`). The game switches all of them off when it is
   stopped, so also before a shutdown or reboot. Colours and times are at the top of the file,
   brightness in `game/hardware/apa102.py`. The text lamps are still shown.
 - To set up: `board/deploy.sh`, then
@@ -224,8 +235,8 @@ An extra input for one of the levels. Not wired or tried yet. It is in the
 ## Pixel matrix
 
 4 × 5 pixels for the memory chapters, laid out like the number pad. For now
-these are LED 7 to 26 of the APA102 strip, row by row from the top left
-(`MATRIX_FIRST` in `game/hardware/lights.py`). The matrix is not built yet, the terminal
+these are index 54 to 73 of the APA102 strip, row by row from the top left
+(`MATRIX` in `game/hardware/lights.py`). The matrix is not built yet, the terminal
 shows the patterns. NumLock is switched on at
 start, and `board/numlock.map` makes its key type `#`, so that it stays on and
 is a pixel too. This needs the installed service (`board/install.sh`); on the
@@ -320,23 +331,25 @@ stays blank. A cut feeds by itself and gets no extra feed.
 In the texts, `!!CUT!!` cuts the slip off (`GS V 65 0`) and `!!CUTHANG!!` leaves
 it hanging by a small strip (`GS V 66 0`); both feed to the knife first (from the
 programming guide). A terminal shows a cutting line. With `MTB_PRINTER` set to
-the printer's device, the slips are printed there. Both cuts work on the
-printer.
+the printer's device and printing switched on (below), the slips are printed
+there. Both cuts work on the printer.
 
 ### Printing from the laptop
 
 The printer shows up as `/dev/usb/lp0` (or `lp1`). Your user needs the `lp`
 group, once: `sudo usermod -aG lp $USER`, then log in again. Then:
 
+    touch /tmp/mtb-print
     MTB_PRINTER=/dev/usb/lp1 python3 game/main.py
 
-### Paper off while testing
+### Printing is off by default
 
-    board/print.sh off    # the slips only show as text
+For now, the slips only show as text. To print on the board:
+
     board/print.sh on
+    board/print.sh off
 
-Takes effect at once, without a restart. A reboot turns printing on again. On
-the laptop: leave `MTB_PRINTER` unset.
+Takes effect at once, without a restart. A reboot turns printing off again.
 
 ### Printer on the board
 

@@ -17,7 +17,7 @@ Ctrl+D. Tests: `python3 -m unittest discover game`.
 
     board/deploy.sh          # test, copy the game over and restart it
     board/reset-progress.sh  # forget solved puzzles and names
-    board/print.sh off       # no paper while testing (on: print again)
+    board/print.sh on        # paper printing, off by default (and after a reboot)
 
 Autostart and the read-only card are set up once, see [hardware.md](hardware.md).
 

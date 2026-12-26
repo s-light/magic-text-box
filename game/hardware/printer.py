@@ -1,15 +1,15 @@
 """The receipt printer (hardware code): slips are written in the background.
 
-If MTB_PRINTER names the printer's device, they are printed there, unless the
-file NO_PRINT exists (to save paper while testing).
+Printing is off by default, to save paper. Slips are printed if MTB_PRINTER
+names the printer's device and the file PRINT exists.
 """
 
 import os
 import queue
 import threading
 
-# in /tmp: gone after a reboot, so printing cannot stay off by mistake
-NO_PRINT = "/tmp/mtb-no-print"
+# in /tmp: gone after a reboot, so printing is off again
+PRINT = "/tmp/mtb-print"
 LAST_SECONDS = 5  # longest wait for the printer when the game ends
 
 slips = queue.Queue()
@@ -18,7 +18,7 @@ thread = None
 
 def slip(data):
     """Print one slip after the ones before it; the game does not wait."""
-    if os.environ.get("MTB_PRINTER") and not os.path.exists(NO_PRINT):
+    if os.environ.get("MTB_PRINTER") and os.path.exists(PRINT):
         slips.put(data)
 
 
